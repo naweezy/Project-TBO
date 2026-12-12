@@ -1,1 +1,2531 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NURUL AZISA — Bahasa Formal &amp; Otomata</title>
+  <!-- Favicon Dinamis (Otomatis berganti ke foto logo jika WEB_LOGO_URL diisi) -->
+  <link id="dynamicFavicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='18' fill='%233A1C3A'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23FFFDFC' font-family='Georgia,serif' font-weight='bold' font-size='26'>NA</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & PALET WARNA UTAMA
+       ========================================================================= */
+    :root {
+      --bg-ivory: #FFFDFC;
+      --bg-blush: #FDF6F9;
+      --plum-deep: #3A1C3A;
+      --plum-dark: #2B142B;
+      --rose-primary: #C86D96;
+      --rose-hover: #B55482;
+      --champagne: #D9B98E;
+      --champagne-soft: #F7EFE4;
+      --text-main: #2E1A2E;
+      --text-muted: #6B5368;
+      --border-soft: rgba(58, 28, 58, 0.1);
+      --shadow-card: 0 14px 36px rgba(58, 28, 58, 0.06);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-ivory);
+      color: var(--text-main);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: min(1140px, 92%);
+      margin: 0 auto;
+    }
+
+    /* =========================================================================
+       FLOATING CAPSULE NAVBAR (TERPISAH TEGAS DARI BACKGROUND)
+       ========================================================================= */
+    .navbar {
+      position: sticky;
+      top: 0.95rem;
+      z-index: 100;
+      padding: 0 1rem;
+      pointer-events: none;
+    }
+
+    .nav-shell {
+      pointer-events: auto;
+      width: min(1140px, 100%);
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1.5px solid rgba(58, 28, 58, 0.14);
+      border-radius: 999px;
+      box-shadow: 0 12px 32px rgba(58, 28, 58, 0.09);
+      padding: 0.55rem 0.75rem 0.55rem 0.95rem;
+      transition: all 0.3s ease;
+    }
+
+    .navbar.scrolled .nav-shell {
+      border-color: rgba(200, 109, 150, 0.42);
+      box-shadow: 0 16px 38px rgba(58, 28, 58, 0.14);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-logo-wrap {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--plum-deep) 0%, #5B2B5B 100%);
+      border: 2px solid var(--champagne);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(58, 28, 58, 0.14);
+    }
+
+    .brand-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand-monogram {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      font-size: 1.12rem;
+      letter-spacing: 0.05em;
+      color: #FFFDFC;
+      line-height: 1;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      font-size: 1.32rem;
+      letter-spacing: 0.06em;
+      color: var(--plum-deep);
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--rose-primary);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.42rem;
+      flex-wrap: wrap;
+      background: var(--bg-blush);
+      border: 1px solid rgba(58, 28, 58, 0.09);
+      border-radius: 999px;
+      padding: 0.32rem;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--plum-deep);
+      background: #FFFFFF;
+      border: 1px solid rgba(58, 28, 58, 0.1);
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 0.45rem 0.95rem;
+      line-height: 1.2;
+      box-shadow: 0 2px 6px rgba(58, 28, 58, 0.04);
+      transition: all 0.22s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--rose-hover);
+      border-color: var(--rose-primary);
+      background: #FFFDFC;
+      transform: translateY(-1px);
+    }
+
+    .nav-links a.active {
+      background: var(--plum-deep);
+      color: #FFFDFC;
+      border-color: var(--plum-deep);
+      box-shadow: 0 6px 14px rgba(58, 28, 58, 0.22);
+    }
+
+    /* =========================================================================
+       TOMBOL & ELEMEN INTERAKTIF UMUM
+       ========================================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.8rem 1.5rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: all 0.25s ease;
+      font-family: inherit;
+    }
+
+    .btn-sm {
+      padding: 0.55rem 1.1rem;
+      font-size: 0.85rem;
+    }
+
+    .btn-primary {
+      background: var(--plum-deep);
+      color: #FFFDFC;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--rose-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--bg-blush);
+      color: var(--plum-deep);
+      border-color: rgba(200, 109, 150, 0.35);
+    }
+
+    .btn-secondary:hover {
+      background: #F9EBF2;
+      border-color: var(--rose-primary);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border-color: var(--border-soft);
+    }
+
+    .btn-ghost:hover {
+      color: var(--plum-deep);
+      border-color: var(--plum-deep);
+    }
+
+    /* =========================================================================
+       HERO SECTION & KARTU KLASIFIKASI CHOMSKY INTERAKTIF
+       ========================================================================= */
+    .hero {
+      padding: 3.6rem 0 4rem;
+      background: radial-gradient(circle at top right, #FDF6F9 0%, #FFFDFC 62%);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 2.4rem;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--rose-hover);
+      background: var(--bg-blush);
+      border: 1px solid rgba(200, 109, 150, 0.28);
+      padding: 0.32rem 0.82rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Cormorant Garamond', serif;
+      color: var(--plum-dark);
+      line-height: 1.18;
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 3.7vw, 2.95rem);
+      margin-bottom: 1.1rem;
+    }
+
+    h2 {
+      font-size: clamp(1.85rem, 3vw, 2.4rem);
+      margin-bottom: 0.6rem;
+    }
+
+    .hero-desc {
+      font-size: 1.02rem;
+      color: var(--text-muted);
+      margin-bottom: 1.8rem;
+      max-width: 56ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+    }
+
+    /* Kartu Klasifikasi Chomsky (Warna Seragam & Dapat Disentuh) */
+    .chomsky-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 1.4rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .chomsky-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .chomsky-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.73rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--plum-deep);
+    }
+
+    .chomsky-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--rose-hover);
+      background: var(--bg-blush);
+      border: 1px solid rgba(200, 109, 150, 0.32);
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .chomsky-layers {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .chomsky-layer {
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1rem;
+      border: 1.5px solid var(--border-soft);
+      background: var(--bg-ivory);
+      color: var(--text-main);
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: rgba(200, 109, 150, 0.16);
+      transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .chomsky-layer:hover,
+    .chomsky-layer:focus-visible {
+      border-color: var(--rose-primary);
+      background: var(--bg-blush);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(58, 28, 58, 0.08);
+      outline: none;
+    }
+
+    .chomsky-layer:active {
+      transform: scale(0.99);
+    }
+
+    .chomsky-layer.selected {
+      border-color: var(--rose-hover);
+      background: var(--bg-blush);
+      box-shadow: 0 8px 20px rgba(200, 109, 150, 0.14);
+    }
+
+    .layer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.28rem;
+    }
+
+    .layer-type {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--rose-hover);
+    }
+
+    .layer-machine {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      background: var(--champagne-soft);
+      color: var(--plum-deep);
+      padding: 0.16rem 0.5rem;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .layer-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .layer-desc {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--plum-dark);
+    }
+
+    .layer-jump {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--rose-hover);
+      white-space: nowrap;
+      opacity: 0.85;
+    }
+
+    /* Peta 5 Bahasan CFG & CFL Horizontal */
+    .hero-card {
+      margin-top: 2.5rem;
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 1.45rem 1.65rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-header-mini {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding-bottom: 0.85rem;
+      margin-bottom: 1.15rem;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--champagne);
+    }
+
+    .dot:first-child { background: var(--rose-primary); }
+    .dot:nth-child(2) { background: var(--plum-deep); }
+
+    .mini-title {
+      margin-left: 0.4rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .roadmap-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.95rem;
+    }
+
+    .roadmap-list li {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.55rem;
+      padding: 0.95rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-ivory);
+      border: 1.5px solid var(--border-soft);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .roadmap-list li:hover {
+      border-color: var(--rose-primary);
+      background: var(--bg-blush);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgba(58, 28, 58, 0.08);
+    }
+
+    .roadmap-step-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .step-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--champagne-soft);
+      color: var(--plum-deep);
+      border: 1px solid rgba(217, 185, 142, 0.6);
+      padding: 0.2rem 0.5rem;
+      border-radius: 8px;
+    }
+
+    .step-jump-hint {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--rose-hover);
+      font-weight: 700;
+    }
+
+    .roadmap-list strong {
+      display: block;
+      font-size: 0.88rem;
+      line-height: 1.32;
+      color: var(--plum-dark);
+      margin-bottom: 0.2rem;
+    }
+
+    .roadmap-list small {
+      display: block;
+      color: var(--text-muted);
+      font-size: 0.77rem;
+      line-height: 1.4;
+    }
+
+    /* =========================================================================
+       SECTION MATERI CFG & CFL
+       ========================================================================= */
+    .section {
+      padding: 4.5rem 0;
+    }
+
+    .section-alt {
+      background: var(--bg-blush);
+    }
+
+    .section-head {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 2.6rem;
+    }
+
+    .section-head p {
+      color: var(--text-muted);
+    }
+
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.8rem;
+    }
+
+    .module-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .module-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--rose-primary);
+      box-shadow: var(--shadow-card);
+    }
+
+    .module-card.active {
+      border-color: var(--plum-deep);
+      background: linear-gradient(180deg, #FFFFFF 0%, #FDF6F9 100%);
+      box-shadow: 0 12px 30px rgba(58, 28, 58, 0.1);
+    }
+
+    .mod-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--rose-hover);
+      margin-bottom: 0.4rem;
+    }
+
+    .module-card h3 {
+      font-size: 1.22rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .module-card p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .mod-link {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--plum-deep);
+    }
+
+    /* Panel Detail Materi */
+    .module-detail-box {
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .detail-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--plum-deep);
+      background: var(--champagne-soft);
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+    }
+
+    .detail-top h3 {
+      font-size: 1.75rem;
+      margin: 0.6rem 0 0.5rem;
+    }
+
+    .detail-lead {
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .detail-columns {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .concept-block {
+      background: var(--bg-ivory);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+    }
+
+    .concept-block h4 {
+      font-size: 1rem;
+      color: var(--plum-deep);
+      margin-bottom: 0.45rem;
+    }
+
+    .concept-block p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .formula-pill {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      background: var(--bg-blush);
+      color: var(--plum-dark);
+      padding: 0.6rem 0.85rem;
+      border-radius: 8px;
+      margin-top: 0.7rem;
+      border-left: 3px solid var(--rose-primary);
+      line-height: 1.5;
+    }
+
+    /* =========================================================================
+       SIMULATOR PUSHDOWN AUTOMATON (PITA INPUT + MEMORI STACK LIFO)
+       ========================================================================= */
+    .sim-panel {
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .sim-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .control-group label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--plum-deep);
+    }
+
+    .control-group select {
+      padding: 0.65rem 0.9rem;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-soft);
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--plum-dark);
+      background: var(--bg-ivory);
+    }
+
+    .sim-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .sim-status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      background: var(--bg-blush);
+      border: 1px solid rgba(58, 28, 58, 0.09);
+      padding: 0.75rem;
+      border-radius: var(--radius-lg);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+    }
+
+    .sim-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: #FFFFFF;
+      border: 1px solid rgba(58, 28, 58, 0.1);
+      border-radius: 999px;
+      padding: 0.42rem 0.95rem;
+      box-shadow: 0 2px 6px rgba(58, 28, 58, 0.04);
+    }
+
+    .status-label {
+      color: var(--text-muted);
+    }
+
+    .mono-badge {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--rose-hover);
+    }
+
+    .pda-visual-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 1.4rem;
+      align-items: stretch;
+      margin-bottom: 1.35rem;
+    }
+
+    .pda-box {
+      background: var(--bg-ivory);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .pda-box-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--plum-deep);
+      margin-bottom: 0.9rem;
+      text-align: center;
+    }
+
+    .tape-wrapper {
+      overflow-x: auto;
+      padding: 0.8rem 0 1.4rem;
+    }
+
+    .tape-cells {
+      display: flex;
+      justify-content: center;
+      gap: 0.45rem;
+      min-width: max-content;
+    }
+
+    .tape-cell {
+      width: 50px;
+      height: 56px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-soft);
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--plum-dark);
+      position: relative;
+      transition: all 0.25s ease;
+    }
+
+    .tape-cell.head {
+      border-color: var(--rose-primary);
+      background: var(--bg-blush);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 18px rgba(200, 109, 150, 0.22);
+    }
+
+    .tape-cell.head::after {
+      content: "READ";
+      position: absolute;
+      bottom: -18px;
+      font-size: 0.62rem;
+      letter-spacing: 0.06em;
+      color: var(--rose-hover);
+      font-weight: 700;
+    }
+
+    .stack-container {
+      width: 150px;
+      min-height: 155px;
+      margin: 0 auto;
+      border-left: 3px solid var(--plum-deep);
+      border-right: 3px solid var(--plum-deep);
+      border-bottom: 4px solid var(--plum-deep);
+      border-bottom-left-radius: 12px;
+      border-bottom-right-radius: 12px;
+      padding: 0.55rem;
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 0.35rem;
+      background: #FFFFFF;
+    }
+
+    .stack-item {
+      padding: 0.38rem 0.6rem;
+      border-radius: 8px;
+      background: var(--champagne-soft);
+      border: 1px solid rgba(217, 185, 142, 0.7);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--plum-dark);
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .stack-item.top {
+      background: var(--plum-deep);
+      color: #FFFDFC;
+      border-color: var(--plum-deep);
+    }
+
+    .sim-log-box {
+      background: var(--champagne-soft);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      border-left: 4px solid var(--champagne);
+    }
+
+    .log-title {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--plum-deep);
+      margin-bottom: 0.25rem;
+    }
+
+    /* =========================================================================
+       SECTION 2: PEMANFAATAN TBFO & STUDI KASUS NYATA
+       ========================================================================= */
+    .app-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.3rem;
+      margin-bottom: 2.2rem;
+    }
+
+    .app-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 1.55rem;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .app-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--rose-primary);
+    }
+
+    .app-icon-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--rose-hover);
+      background: var(--bg-blush);
+      padding: 0.28rem 0.72rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+
+    .app-card h3 {
+      font-size: 1.35rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .app-card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 0.85rem;
+    }
+
+    .app-tech-tag {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.77rem;
+      color: var(--plum-deep);
+      background: var(--bg-ivory);
+      border: 1px solid var(--border-soft);
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+    }
+
+    .case-study-box {
+      background: #FFFFFF;
+      border: 1.5px solid rgba(200, 109, 150, 0.35);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .case-study-box h3 {
+      font-size: 1.65rem;
+      margin: 0.35rem 0 0.6rem;
+    }
+
+    .pipeline-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1rem;
+      margin-top: 1.35rem;
+    }
+
+    .pipe-step {
+      background: var(--bg-ivory);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 1.15rem;
+    }
+
+    .pipe-step-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--rose-hover);
+      margin-bottom: 0.3rem;
+    }
+
+    .pipe-step h4 {
+      font-size: 0.98rem;
+      color: var(--plum-dark);
+      margin-bottom: 0.35rem;
+    }
+
+    .pipe-step p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       KUIS DIAGNOSTIK INTERAKTIF
+       ========================================================================= */
+    .quiz-container {
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      max-width: 820px;
+      margin: 0 auto;
+      box-shadow: var(--shadow-card);
+    }
+
+    .quiz-progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 0.65rem;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .quiz-topic-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      background: var(--bg-blush);
+      color: var(--rose-hover);
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--bg-blush);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 1.6rem;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--rose-primary), var(--plum-deep));
+      transition: width 0.3s ease;
+    }
+
+    .quiz-question {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--plum-dark);
+      margin-bottom: 1.2rem;
+      line-height: 1.5;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .option-btn {
+      text-align: left;
+      padding: 0.95rem 1.15rem;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-soft);
+      background: var(--bg-ivory);
+      font-family: inherit;
+      font-size: 0.93rem;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--rose-primary);
+      background: var(--bg-blush);
+    }
+
+    .option-btn.correct {
+      border-color: #2E7D5B;
+      background: #EDF8F3;
+      color: #1B4D38;
+      font-weight: 600;
+    }
+
+    .option-btn.wrong {
+      border-color: #C2415C;
+      background: #FDF0F3;
+      color: #881D34;
+    }
+
+    .quiz-feedback {
+      padding: 0.95rem 1.15rem;
+      border-radius: var(--radius-md);
+      background: var(--champagne-soft);
+      font-size: 0.89rem;
+      margin-bottom: 1.25rem;
+      color: var(--plum-dark);
+    }
+
+    .quiz-nav {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .result-header {
+      text-align: center;
+      margin-bottom: 1.8rem;
+    }
+
+    .result-header h3 {
+      font-size: 2rem;
+      margin: 0.4rem 0;
+    }
+
+    .diagnostic-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.8rem;
+    }
+
+    .diag-card {
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 1.1rem;
+      background: var(--bg-ivory);
+    }
+
+    .diag-card h4 {
+      font-size: 0.95rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .diag-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      margin-top: 0.45rem;
+    }
+
+    .diag-strong { background: #EDF8F3; color: #1B4D38; }
+    .diag-review { background: #FDF0F3; color: #881D34; }
+
+    .result-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.85rem;
+    }
+
+    /* =========================================================================
+       FOOTER & REVEAL ANIMATION
+       ========================================================================= */
+    .footer {
+      padding: 2.2rem 0;
+      border-top: 1px solid var(--border-soft);
+      background: var(--bg-ivory);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 920px) {
+      .nav-shell {
+        border-radius: 22px;
+        padding: 0.75rem 0.9rem;
+      }
+      .nav-inner {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .nav-links {
+        justify-content: center;
+        border-radius: 16px;
+      }
+      .hero-grid,
+      .pda-visual-grid {
+        grid-template-columns: 1fr;
+      }
+      .roadmap-list {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 540px) {
+      .roadmap-list {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Floating Capsule Navbar dengan Slot Logo Web -->
+  <header class="navbar" id="navbar">
+    <div class="nav-shell">
+      <div class="nav-inner">
+        <a href="#top" class="brand">
+          <div class="brand-logo-wrap" id="brandLogoWrap">
+            <img id="brandLogoImg" class="hidden" alt="Logo NURUL AZISA" />
+            <span id="brandMonogram" class="brand-monogram">NA</span>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">NURUL AZISA</span>
+            <span class="brand-sub">NIM D121251059</span>
+          </div>
+        </a>
+        <nav class="nav-links" aria-label="Navigasi Utama">
+          <a href="#cfg-cfl" class="active">CFG &amp; CFL</a>
+          <a href="#simulasi-pda">Mesin Logic (PDA)</a>
+          <a href="#pemanfaatan">Pemanfaatan TBFO</a>
+          <a href="#evaluasi">Cek Pemahaman</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-content reveal">
+          <span class="eyebrow">TEORI BAHASA FORMAL &amp; OTOMATA &middot; MODUL INTERAKTIF</span>
+          <h1>Context-Free Grammar, Pushdown Automaton &amp; Pemanfaatan TBFO</h1>
+          <p class="hero-desc">
+            Pelajari secara terstruktur konsep Context-Free Grammar &amp; Context-Free Language (What, Why, How, Mesin Logic PDA, serta Examples), lalu telusuri bagaimana teori bahasa formal dan otomata diterapkan dalam dunia komputasi nyata.
+          </p>
+          <div class="hero-actions">
+            <a href="#cfg-cfl" class="btn btn-primary">Pelajari CFG &amp; CFL</a>
+            <a href="#pemanfaatan" class="btn btn-secondary">Pemanfaatan TBFO</a>
+          </div>
+        </div>
+
+        <!-- Posisi dalam Klasifikasi Chomsky (Seragam & Dapat Disentuh) -->
+        <div class="chomsky-card reveal">
+          <div class="chomsky-top">
+            <span class="chomsky-title">POSISI DALAM KLASIFIKASI CHOMSKY</span>
+            <span class="chomsky-badge">SENTUH TIPE MATERI</span>
+          </div>
+          <div class="chomsky-layers">
+            <div class="chomsky-layer" data-chomsky-type="0" role="button" tabindex="0">
+              <div class="layer-head">
+                <span class="layer-type">TIPE-0 &middot; UNRESTRICTED GRAMMAR</span>
+                <span class="layer-machine">Mesin Turing</span>
+              </div>
+              <div class="layer-foot">
+                <span class="layer-desc">Recursively Enumerable Language (Tanpa batas aturan)</span>
+                <span class="layer-jump">Materi &nearr;</span>
+              </div>
+            </div>
+            <div class="chomsky-layer" data-chomsky-type="1" role="button" tabindex="0">
+              <div class="layer-head">
+                <span class="layer-type">TIPE-1 &middot; CONTEXT-SENSITIVE GRAMMAR</span>
+                <span class="layer-machine">LBA</span>
+              </div>
+              <div class="layer-foot">
+                <span class="layer-desc">Context-Sensitive Language (&alpha;A&beta; &rarr; &alpha;&gamma;&beta;)</span>
+                <span class="layer-jump">Materi &nearr;</span>
+              </div>
+            </div>
+            <div class="chomsky-layer" data-chomsky-type="2" role="button" tabindex="0">
+              <div class="layer-head">
+                <span class="layer-type">TIPE-2 &middot; CONTEXT-FREE GRAMMAR (CFG)</span>
+                <span class="layer-machine">Pushdown Automaton</span>
+              </div>
+              <div class="layer-foot">
+                <span class="layer-desc">Context-Free Language (CFL) &mdash; Aturan A &rarr; &alpha;</span>
+                <span class="layer-jump">Materi &nearr;</span>
+              </div>
+            </div>
+            <div class="chomsky-layer" data-chomsky-type="3" role="button" tabindex="0">
+              <div class="layer-head">
+                <span class="layer-type">TIPE-3 &middot; REGULAR GRAMMAR</span>
+                <span class="layer-machine">Finite Automaton</span>
+              </div>
+              <div class="layer-foot">
+                <span class="layer-desc">Regular Language (Memori terbatas tanpa stack)</span>
+                <span class="layer-jump">Materi &nearr;</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alur 5 Bahasan CFG & CFL -->
+      <div class="container">
+        <div class="hero-card reveal">
+          <div class="card-header-mini">
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            <span class="mini-title">Peta Bahasan CFG &amp; CFL &middot; Klik untuk Langsung Membuka Penjelasan</span>
+          </div>
+          <ul class="roadmap-list">
+            <li data-jump-topic="0" role="button" tabindex="0">
+              <div class="roadmap-step-top">
+                <span class="step-badge">01</span>
+                <span class="step-jump-hint">What &nearr;</span>
+              </div>
+              <div>
+                <strong>What &amp; Relasi Chomsky</strong>
+                <small>Definisi formal CFG, CFL, dan posisi Tipe-2</small>
+              </div>
+            </li>
+            <li data-jump-topic="1" role="button" tabindex="0">
+              <div class="roadmap-step-top">
+                <span class="step-badge">02</span>
+                <span class="step-jump-hint">Why &nearr;</span>
+              </div>
+              <div>
+                <strong>Why (Mengapa Dibutuhkan)</strong>
+                <small>Keterbatasan Finite Automata pada pola bersarang</small>
+              </div>
+            </li>
+            <li data-jump-topic="2" role="button" tabindex="0">
+              <div class="roadmap-step-top">
+                <span class="step-badge">03</span>
+                <span class="step-jump-hint">How &nearr;</span>
+              </div>
+              <div>
+                <strong>How (Cara Kerja CFG)</strong>
+                <small>Aturan produksi, derivasi, &amp; pohon sintaksis</small>
+              </div>
+            </li>
+            <li data-jump-topic="3" role="button" tabindex="0">
+              <div class="roadmap-step-top">
+                <span class="step-badge">04</span>
+                <span class="step-jump-hint">Mesin &nearr;</span>
+              </div>
+              <div>
+                <strong>Mesin Logic: PDA (What &amp; How)</strong>
+                <small>Pushdown Automaton &amp; cara kerja memori Stack</small>
+              </div>
+            </li>
+            <li data-jump-topic="4" role="button" tabindex="0">
+              <div class="roadmap-step-top">
+                <span class="step-badge">05</span>
+                <span class="step-jump-hint">Contoh &nearr;</span>
+              </div>
+              <div>
+                <strong>Examples &amp; Batas CFL</strong>
+                <small>Contoh bahasa a&#8319;b&#8319;, palindrom, &amp; ekspresi</small>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bagian 1: Context-Free Grammar & Context-Free Language -->
+    <section id="cfg-cfl" class="section section-alt">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">BAGIAN 1 &middot; FONDASI TATA BAHASA TIPE-2</span>
+          <h2>Context-Free Grammar &amp; Context-Free Language</h2>
+          <p>Pilih setiap aspek bahasan di bawah untuk melihat uraian lengkap mulai dari definisi, relasi Chomsky, alasan penggunaan, mekanisme kerja, mesin PDA, hingga contoh konkretnya.</p>
+        </div>
+
+        <div class="module-grid" id="topicGrid"></div>
+
+        <!-- Panel Detail Topik Aktif -->
+        <div class="module-detail-box reveal" id="topicDetailBox">
+          <div class="detail-top">
+            <span class="detail-tag" id="detailTag">1. WHAT &amp; RELASI CHOMSKY</span>
+            <h3 id="detailTitle">Memuat topik...</h3>
+            <p class="detail-lead" id="detailLead"></p>
+          </div>
+          <div class="detail-columns" id="detailColumns"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Laboratorium Mesin Logic: Pushdown Automaton (PDA) -->
+    <section id="simulasi-pda" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">MESIN LOGIC PENGENAL CFL</span>
+          <h2>Simulasi Cara Kerja Stack pada Pushdown Automaton</h2>
+          <p>Amati bagaimana PDA membaca simbol pada pita input sekaligus melakukan operasi <strong>PUSH</strong> dan <strong>POP</strong> pada memori <strong>Stack (LIFO)</strong> untuk mengenali bahasa bebas konteks.</p>
+        </div>
+
+        <div class="sim-panel reveal">
+          <div class="sim-controls">
+            <div class="control-group">
+              <label for="simPreset">Pilih Contoh Bahasa Bebas Konteks (CFL):</label>
+              <select id="simPreset">
+                <option value="anbn">L = { a&#8319;b&#8319; | n &ge; 1 } &mdash; Input: aabb</option>
+                <option value="palindrome">Palindrom Tengah L = { wcw&#7487; } &mdash; Input: abcba</option>
+                <option value="parens">Kurung Seimbang &mdash; Input: (())</option>
+              </select>
+            </div>
+            <div class="sim-buttons">
+              <button class="btn btn-secondary btn-sm" id="btnStep">1 Langkah</button>
+              <button class="btn btn-primary btn-sm" id="btnAuto">Jalankan Otomatis</button>
+              <button class="btn btn-ghost btn-sm" id="btnReset">Reset</button>
+            </div>
+          </div>
+
+          <div class="sim-status-bar">
+            <div class="sim-status-pill"><span class="status-label">State PDA:</span> <strong id="simState" class="mono-badge">q0</strong></div>
+            <div class="sim-status-pill"><span class="status-label">Operasi Stack:</span> <strong id="simStackOp" class="mono-badge">INIT (Z₀)</strong></div>
+            <div class="sim-status-pill"><span class="status-label">Langkah:</span> <strong id="simStepCount">0</strong></div>
+            <div class="sim-status-pill"><span class="status-label">Status:</span> <strong id="simVerdict">Siap dijalankan</strong></div>
+          </div>
+
+          <div class="pda-visual-grid">
+            <div class="pda-box">
+              <div class="pda-box-title">PITA INPUT STRING (HEAD PEMBACA)</div>
+              <div class="tape-wrapper">
+                <div class="tape-cells" id="tapeCells"></div>
+              </div>
+            </div>
+            <div class="pda-box">
+              <div class="pda-box-title">MEMORI STACK PDA (LIFO &middot; TOP DI ATAS)</div>
+              <div class="stack-container" id="stackContainer"></div>
+            </div>
+          </div>
+
+          <div class="sim-log-box">
+            <span class="log-title">Penjelasan Transisi &delta;(State, Input, Top Stack):</span>
+            <p id="simExplanation">Klik "1 Langkah" atau "Jalankan Otomatis" untuk melihat cara PDA menumpuk (PUSH) dan mencocokkan (POP) simbol pada stack.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bagian 2: Pemanfaatan Pengetahuan Teori Bahasa Formal dan Otomata -->
+    <section id="pemanfaatan" class="section section-alt">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">BAGIAN 2 &middot; IMPLEMENTASI DI DUNIA NYATA</span>
+          <h2>Pemanfaatan Pengetahuan Teori Bahasa Formal &amp; Otomata</h2>
+          <p>Teori bahasa formal dan otomata bukan sekadar konsep matematis di atas kertas—ia menjadi mesin utama di balik bahasa pemrograman, kecerdasan bahasa alami, protokol jaringan, hingga keamanan sistem.</p>
+        </div>
+
+        <div class="app-grid">
+          <article class="app-card reveal">
+            <span class="app-icon-pill">01 &middot; COMPILER &amp; INTERPRETER</span>
+            <h3>Perancangan Bahasa Pemrograman</h3>
+            <p>
+              <strong>Lexical Analyzer (Scanner)</strong> menggunakan <em>Regular Expression</em> dan <em>Finite Automaton</em> untuk memecah kode sumber menjadi token, sementara <strong>Syntax Analyzer (Parser)</strong> memakai <em>Context-Free Grammar</em> untuk membangun Abstract Syntax Tree (AST).
+            </p>
+            <code class="app-tech-tag">Model: DFA/NFA (Lexing) + CFG / LALR Parser</code>
+          </article>
+
+          <article class="app-card reveal">
+            <span class="app-icon-pill">02 &middot; NATURAL LANGUAGE PROCESSING</span>
+            <h3>Pemrosesan Bahasa Alami (NLP)</h3>
+            <p>
+              Dalam linguistik komputasional, CFG dan <em>Probabilistic CFG (PCFG)</em> digunakan untuk menganalisis struktur sintaksis kalimat manusia (Subjek–Predikat–Objek), tata bahasa mesin penerjemah, serta asisten pemeriksa ejaan dan tatabahasa.
+            </p>
+            <code class="app-tech-tag">Model: CFG, PCFG, &amp; Constituency Parse Tree</code>
+          </article>
+
+          <article class="app-card reveal">
+            <span class="app-icon-pill">03 &middot; FORMAT DATA &amp; MARKUP WEB</span>
+            <h3>Validasi Struktur JSON, XML, &amp; HTML</h3>
+            <p>
+              Dokumen HTML, XML, dan JSON memiliki struktur tag atau kurung kurawal bersarang (<em>nested hierarchy</em>) yang tidak mungkin divalidasi dengan Regex saja—sehingga browser dan API memakai parser berbasis CFG dan PDA.
+            </p>
+            <code class="app-tech-tag">Model: Context-Free Grammar &amp; Pushdown Automaton</code>
+          </article>
+
+          <article class="app-card reveal">
+            <span class="app-icon-pill">04 &middot; REKAYASA PERANGKAT LUNAK</span>
+            <h3>Pemodelan Protokol &amp; State Machine</h3>
+            <p>
+              Protokol komunikasi jaringan (seperti <strong>TCP Handshake</strong>), alur transaksi e-commerce, kontrol lampu lalu lintas, hingga AI perilaku karakter gim dimodelkan secara presisi menggunakan <em>Finite State Machine (FSM)</em> agar bebas dari kondisi tak terdefinisi.
+            </p>
+            <code class="app-tech-tag">Model: Deterministic Finite Automaton (DFA) &amp; Mealy/Moore</code>
+          </article>
+
+          <article class="app-card reveal">
+            <span class="app-icon-pill">05 &middot; KEAMANAN SIBER &amp; VERIFIKASI</span>
+            <h3>Deteksi Intrusi &amp; Model Checking</h3>
+            <p>
+              Sistem <em>Intrusion Detection System (IDS)</em> dan <em>Web Application Firewall (WAF)</em> memakai otomata untuk mencocokkan pola serangan injeksi secara cepat, sementara <em>Model Checking</em> memverifikasi bahwa sistem kritis bebas dari deadlock.
+            </p>
+            <code class="app-tech-tag">Model: Pattern-Matching Automata &amp; Büchi Automata</code>
+          </article>
+
+          <article class="app-card reveal">
+            <span class="app-icon-pill">06 &middot; DESAIN HARDWARE &amp; KOMPUTABILITAS</span>
+            <h3>Sirkuit Digital &amp; Batas Komputasi</h3>
+            <p>
+              Perancangan rangkaian logika sekuensial (<em>flip-flop</em> dan unit kendali prosesor) diturunkan langsung dari tabel transisi otomata berhingga, sementara <em>Mesin Turing</em> menjadi tolok ukur batas masalah yang dapat diselesaikan komputer.
+            </p>
+            <code class="app-tech-tag">Model: Sequential Logic FSM &amp; Turing Machine</code>
+          </article>
+        </div>
+
+        <!-- Studi Kasus Alur Nyata -->
+        <div class="case-study-box reveal">
+          <span class="eyebrow">STUDI KASUS ALUR NYATA</span>
+          <h3>Bagaimana Kode Program Diproses Menggunakan Teori Bahasa Formal?</h3>
+          <p style="color: var(--text-muted); font-size: 0.94rem;">
+            Saat kamu menulis baris kode seperti <code style="font-family: 'JetBrains Mono', monospace; background: var(--bg-blush); padding: 0.15rem 0.45rem; border-radius: 6px; color: var(--plum-dark);">if (nilai &gt;= 80) { status = "Lulus"; }</code>, sistem kompilator menggabungkan dua tingkat Hierarki Chomsky sekaligus:
+          </p>
+          <div class="pipeline-steps">
+            <div class="pipe-step">
+              <div class="pipe-step-num">TAHAP 1 &middot; TIPE-3 (DFA)</div>
+              <h4>Analisis Leksikal (Tokenisasi)</h4>
+              <p>Otomata berhingga mengenali kata kunci <code>if</code>, identifier <code>nilai</code>, operator <code>&gt;=</code>, dan literal <code>80</code> sebagai deretan token valid.</p>
+            </div>
+            <div class="pipe-step">
+              <div class="pipe-step-num">TAHAP 2 &middot; TIPE-2 (CFG + PDA)</div>
+              <h4>Analisis Sintaksis (Parsing)</h4>
+              <p>Parser berbasis CFG &amp; stack memastikan tanda kurung <code>( )</code> dan kurung kurawal <code>{ }</code> berpasangan sempurna serta sesuai tata bahasa <code>Stmt &rarr; if (Expr) Block</code>.</p>
+            </div>
+            <div class="pipe-step">
+              <div class="pipe-step-num">TAHAP 3 &middot; OPTIMASI &amp; KODE MESIN</div>
+              <h4>Generasi Kode &amp; Verifikasi</h4>
+              <p>Pohon sintaksis (Parse Tree) diterjemahkan menjadi instruksi mesin yang aman dijalankan tanpa ambiguitas makna eksekusi.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Evaluasi Diagnostik Section -->
+    <section id="evaluasi" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">EVALUASI DIAGNOSTIK</span>
+          <h2>Cek Pemahaman</h2>
+          <p>Uji penguasaan materi CFG, CFL, Mesin Logic PDA, serta Pemanfaatan TBFO. Di akhir sesi, sistem akan memetakan topik mana yang sudah kuat dan mana yang masih perlu diulang.</p>
+        </div>
+
+        <div class="quiz-container reveal" id="quizContainer">
+          <div class="quiz-progress-header">
+            <span id="quizCounter">Soal 1 dari 20</span>
+            <span class="quiz-topic-pill" id="quizTopic">Topik 1 &middot; What &amp; Chomsky</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="quizProgressFill" style="width: 5%"></div>
+          </div>
+
+          <div id="quizBody">
+            <h3 class="quiz-question" id="quizQuestion">Memuat soal...</h3>
+            <div class="quiz-options" id="quizOptions"></div>
+            <div class="quiz-feedback hidden" id="quizFeedback"></div>
+            <div class="quiz-nav">
+              <button class="btn btn-primary" id="btnNextQuestion" disabled>Soal Berikutnya</button>
+            </div>
+          </div>
+
+          <div id="quizResult" class="hidden">
+            <div class="result-header">
+              <span class="eyebrow">HASIL PEMETAAN PEMAHAMAN</span>
+              <h3 id="resultScoreTitle">Skor Akhir: 0 / 20</h3>
+              <p id="resultSummaryText"></p>
+            </div>
+            <div class="diagnostic-grid" id="diagnosticGrid"></div>
+            <div class="result-actions">
+              <button class="btn btn-primary" id="btnRetryWrong">Ulangi Soal yang Salah</button>
+              <button class="btn btn-secondary" id="btnRestartAll">Ulangi Semua dari Awal</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p><strong>NURUL AZISA</strong> &middot; NIM D121251059</p>
+      <p class="footer-note">Media Pembelajaran Context-Free Grammar, PDA &amp; Pemanfaatan TBFO</p>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // PENGATURAN LOGO WEB (ISI LANGSUNG DI DALAM TANDA KUTIP)
+    // =========================================================================
+    // Masukkan path file logo (misal: "assets/logo.png") atau URL foto logo kamu:
+    const WEB_LOGO_URL = "";
+    // =========================================================================
+
+    // Data 5 Aspek Bahasan CFG & CFL (Tipe-2)
+    const CFG_TOPICS_DATA = [
+      {
+        id: 0,
+        tag: "1. WHAT & RELASI CHOMSKY",
+        shortLabel: "What & Relasi Chomsky",
+        title: "Apa Itu Context-Free Grammar (CFG) & Context-Free Language (CFL)?",
+        shortDesc: "Definisi formal 4-tuple CFG, pengertian bahasa bebas konteks, dan posisinya pada Tipe-2 Hierarki Chomsky.",
+        lead: "Context-Free Grammar (CFG) adalah sistem aturan produksi formal di mana setiap penggantian simbol variabel (non-terminal) tidak bergantung pada simbol tetangga di kiri maupun kanannya.",
+        blocks: [
+          {
+            heading: "Definisi Formal CFG (4-Tuple)",
+            body: "Sebuah CFG didefinisikan sebagai G = (V, Σ, R, S), dengan V himpunan variabel non-terminal, Σ himpunan simbol terminal (V ∩ Σ = ∅), R himpunan aturan produksi berbentuk A → α, dan S ∈ V sebagai simbol awal.",
+            formula: "G = (V, Σ, R, S), dengan A ∈ V dan α ∈ (V ∪ Σ)*"
+          },
+          {
+            heading: "Apa Itu Context-Free Language (CFL)?",
+            body: "Context-Free Language adalah himpunan seluruh string terminal yang dapat diturunkan (derived) dari simbol awal S menggunakan aturan produksi pada suatu CFG. Jika L = L(G), maka L disebut bahasa bebas konteks.",
+            formula: "L(G) = { w ∈ Σ* | S ⇒* w }"
+          },
+          {
+            heading: "Relasi dengan Klasifikasi Chomsky (Tipe-2)",
+            body: "Dalam Hierarki Chomsky, CFG menempati Tipe-2: lebih ekspresif daripada Regular Grammar (Tipe-3) karena mampu menangani rekursi bersarang, namun lebih terkendali dibanding Context-Sensitive Grammar (Tipe-1) dan Unrestricted Grammar (Tipe-0).",
+            formula: "Regular (Tipe-3) ⊂ CFL (Tipe-2) ⊂ CSL (Tipe-1) ⊂ RE (Tipe-0)"
+          }
+        ]
+      },
+      {
+        id: 1,
+        tag: "2. WHY (MENGAPA DIBUTUHKAN)",
+        shortLabel: "Why (Mengapa Dibutuhkan)",
+        title: "Mengapa Kita Membutuhkan CFG & CFL?",
+        shortDesc: "Keterbatasan memori Finite Automata dalam menghitung pasangan simbol dan struktur bersarang.",
+        lead: "Bahasa reguler dan Finite Automata (DFA/NFA) hanya memiliki jumlah state berhingga tanpa memori tambahan, sehingga gagal mengenali pola yang menuntut pencocokan jumlah atau struktur bertingkat.",
+        blocks: [
+          {
+            heading: "Keterbatasan Memori Finite Automata",
+            body: "DFA tidak mampu mengenali bahasa sederhana seperti L = { aⁿbⁿ | n ≥ 1 } karena untuk n yang tak terbatas, DFA tidak bisa 'mengingat' berapa banyak huruf 'a' yang sudah dibaca sebelum huruf 'b' muncul.",
+            formula: "L = { aⁿbⁿ | n ≥ 1 } ∉ Regular, tetapi ∈ CFL"
+          },
+          {
+            heading: "Kebutuhan Struktur Bersarang (Nested)",
+            body: "Bahasa pemrograman modern, ekspresi matematika dengan tanda kurung bertingkat ((a+b)*c), serta blok if-else dan tag HTML/XML membutuhkan aturan rekursif yang simetris.",
+            formula: "S → (S) | SS | ε  (Menjamin setiap '(' punya pasangan ')')"
+          },
+          {
+            heading: "Keseimbangan Ekspresivitas & Efisiensi",
+            body: "CFG cukup kuat untuk mendeskripsikan hampir seluruh sintaksis bahasa pemrograman, namun tetap cukup sederhana untuk diparsing secara efisien dalam waktu polinomial O(n³) atau bahkan O(n) untuk subkelas deterministik.",
+            formula: "CFG = Titik temu ideal antara kekuatan sintaksis & kecepatan parsing"
+          }
+        ]
+      },
+      {
+        id: 2,
+        tag: "3. HOW (CARA KERJA CFG)",
+        shortLabel: "How (Cara Kerja CFG)",
+        title: "Bagaimana CFG Membentuk & Menurunkan String?",
+        shortDesc: "Mekanisme aturan produksi bebas konteks, derivasi kiri/kanan, pohon sintaksis, dan ambiguitas.",
+        lead: "CFG bekerja secara generatif: dimulai dari simbol awal S, variabel non-terminal diganti secara bertahap menggunakan aturan produksi hingga seluruh simbol berubah menjadi terminal.",
+        blocks: [
+          {
+            heading: "Leftmost & Rightmost Derivation",
+            body: "Derivasi adalah urutan langkah substitusi aturan produksi. Pada Leftmost Derivation, variabel paling kiri selalu dijabarkan lebih dulu; pada Rightmost Derivation, variabel paling kanan yang dijabarkan lebih dulu.",
+            formula: "S ⇒ aSb ⇒ aaSbb ⇒ aabb  (Derivasi untuk n = 2)"
+          },
+          {
+            heading: "Parse Tree (Pohon Sintaksis)",
+            body: "Hasil derivasi dapat direpresentasikan secara hierarkis dalam bentuk Parse Tree: akar pohon adalah simbol awal S, simpul dalam adalah variabel V, dan daun-daun dari kiri ke kanan membentuk string terminal.",
+            formula: "Hasil baca daun Parse Tree dari kiri ke kanan = String w"
+          },
+          {
+            heading: "Ambiguitas Tata Bahasa",
+            body: "Sebuah CFG disebut ambigu jika ada minimal satu string w ∈ L(G) yang memiliki dua atau lebih Parse Tree berbeda (misalnya pada E → E + E | E * E). Ambiguitas diatasi dengan menyusun hierarki prioritas operator.",
+            formula: "E → E + T | T,   T → T * F | F,   F → (E) | id"
+          }
+        ]
+      },
+      {
+        id: 3,
+        tag: "4. MESIN LOGIC: PDA",
+        shortLabel: "Mesin Logic: PDA",
+        title: "Mesin Logic Pengenal CFL: Pushdown Automaton (What & How)",
+        shortDesc: "Definisi formal 7-tuple PDA dan cara kerja memori Stack (LIFO) dalam mengenali bahasa bebas konteks.",
+        lead: "Jika Regular Language dikenali oleh Finite Automaton, maka mesin logic yang setara dengan Context-Free Grammar adalah Pushdown Automaton (PDA)—yakni otomata berhingga yang dilengkapi memori Stack tak terbatas.",
+        blocks: [
+          {
+            heading: "WHAT: Definisi Formal 7-Tuple PDA",
+            body: "PDA didefinisikan sebagai M = (Q, Σ, Γ, δ, q₀, Z₀, F), di mana Q himpunan state, Σ alfabet input, Γ alfabet stack, δ fungsi transisi, q₀ state awal, Z₀ simbol dasar stack, dan F himpunan state penerima.",
+            formula: "δ : Q × (Σ ∪ {ε}) × Γ → P(Q × Γ*)"
+          },
+          {
+            heading: "HOW: Mekanisme Transisi, PUSH & POP",
+            body: "Pada tiap langkah, PDA membaca simbol input dan simbol paling atas stack (Top of Stack) dengan prinsip LIFO (Last-In, First-Out). Mesin lalu berpindah state dan melakukan PUSH (menumpuk simbol baru), POP (menghapus puncak stack), atau mempertahankan puncak stack.",
+            formula: "Contoh aⁿbⁿ: Baca 'a' → PUSH(A); Baca 'b' → POP(A); Habis & Z₀ → ACCEPT"
+          },
+          {
+            heading: "NPDA vs DPDA",
+            body: "Secara umum, Non-Deterministic PDA (NPDA) memiliki daya pengenalan yang tepat setara dengan seluruh kelas CFG. Sementara Deterministic PDA (DPDA) hanya mengenali subkelas Deterministic CFL yang menjadi dasar parser kompiler cepat (LR/LL).",
+            formula: "L(DPDA) ⊂ L(NPDA) = Kelas Context-Free Language (CFL)"
+          }
+        ]
+      },
+      {
+        id: 4,
+        tag: "5. EXAMPLES & BATAS CFL",
+        shortLabel: "Examples & Batas CFL",
+        title: "Contoh Konkret CFG & Batas Kemampuan CFL",
+        shortDesc: "Ragam contoh tata bahasa bebas konteks beserta contoh bahasa yang berada di luar jangkauan CFL.",
+        lead: "Memahami contoh konstruksi CFG sekaligus mengenali batas kemampuannya membantu kita menentukan kapan CFG/PDA tepat digunakan dan kapan perlu naik ke LBA atau Mesin Turing.",
+        blocks: [
+          {
+            heading: "Contoh 1: Bahasa Simetris aⁿbⁿ",
+            body: "Untuk membangkitkan string dengan jumlah 'a' diikuti jumlah 'b' yang sama persis (n ≥ 1), cukup gunakan dua aturan produksi rekursif:",
+            formula: "S → aSb | ab   ⇒   { ab, aabb, aaabbb, ... }"
+          },
+          {
+            heading: "Contoh 2: Palindrom & Ekspresi Aritmetika",
+            body: "Palindrom dengan penanda tengah 'c' (L = { wcwᴿ | w ∈ {a,b}* }) dibangkitkan oleh S → aSa | bSb | c. Pada PDA, bagian w di-PUSH ke stack lalu dicocokkan satu per satu setelah melewati simbol tengah 'c'.",
+            formula: "S → aSa | bSb | c   ⇒   contoh: abcba, aabcbbaa"
+          },
+          {
+            heading: "Batas CFL: Bahasa di Luar Jangkauan PDA",
+            body: "Karena PDA hanya memiliki SATU stack, ia tidak dapat mencocokkan tiga kelompok simbol sekaligus seperti L = { aⁿbⁿcⁿ | n ≥ 1 }. Setelah stack dipakai mencocokkan 'a' dan 'b', informasi jumlahnya habis sebelum membaca 'c'.",
+            formula: "L = { aⁿbⁿcⁿ | n ≥ 1 } ∉ CFL (Membutuhkan LBA / Tipe-1)"
+          }
+        ]
+      }
+    ];
+
+    // Materi Klasifikasi Chomsky untuk Tipe-0, Tipe-1, dan Tipe-3 saat diklik
+    const CHOMSKY_TYPE_MATERIALS = {
+      0: {
+        tag: "KLASIFIKASI CHOMSKY · TIPE-0",
+        title: "Tipe-0: Unrestricted Grammar & Mesin Turing",
+        lead: "Tingkatan tertinggi dan paling bebas dalam Hierarki Chomsky. Tidak ada batasan panjang maupun konteks pada aturan produksi, sehingga mampu memodelkan seluruh komputasi algoritmik.",
+        blocks: [
+          {
+            heading: "Aturan Produksi Bebas (α → β)",
+            body: "Ruas kiri α boleh berisi gabungan variabel non-terminal dan terminal (minimal memuat satu non-terminal), sedangkan ruas kanan β boleh lebih pendek dari α bahkan menjadi string kosong (ε).",
+            formula: "α → β, dengan α ∈ (V ∪ Σ)⁺ dan β ∈ (V ∪ Σ)*"
+          },
+          {
+            heading: "Mesin Pengenal: Mesin Turing",
+            body: "Kelas bahasa yang dibangkitkan disebut Recursively Enumerable (RE) dan dikenali oleh Mesin Turing yang memiliki pita baca-tulis dua arah tanpa batas ukuran.",
+            formula: "L(Unrestricted Grammar) = L(Mesin Turing)"
+          },
+          {
+            heading: "Perbandingan dengan Tipe-2 (CFG)",
+            body: "Berbeda dengan CFG yang hanya mengizinkan satu non-terminal tunggal di ruas kiri (A → α), Tipe-0 mengizinkan penghapusan dan penyusutan simbol secara bebas sehingga masalah keanggotaannya bersifat undecidable secara umum.",
+            formula: "Tipe-2 (CFG) ⊂ Tipe-1 (CSG) ⊂ Tipe-0 (Unrestricted)"
+          }
+        ]
+      },
+      1: {
+        tag: "KLASIFIKASI CHOMSKY · TIPE-1",
+        title: "Tipe-1: Context-Sensitive Grammar (CSG) & LBA",
+        lead: "Tata bahasa peka konteks berada tepat satu tingkat di atas CFG: simbol non-terminal hanya boleh diganti jika diapit oleh simbol konteks tertentu di kiri atau kanannya.",
+        blocks: [
+          {
+            heading: "Aturan Produksi Peka Konteks (αAβ → αγβ)",
+            body: "Variabel A hanya dapat diturunkan menjadi γ apabila berada di antara konteks α dan β, dengan syarat panjang ruas kanan minimal sama dengan ruas kiri (non-contracting).",
+            formula: "αAβ → αγβ, dengan |γ| ≥ 1 (|αAβ| ≤ |αγβ|)"
+          },
+          {
+            heading: "Mesin Pengenal: Linear Bounded Automaton (LBA)",
+            body: "CSG dikenali oleh LBA, yaitu Mesin Turing non-deterministik yang ruang pita kerjanya dibatasi secara linear sepanjang ukuran string input awal.",
+            formula: "Ruang Pita LBA ≤ k · |w| (Terbatas sepanjang input)"
+          },
+          {
+            heading: "Contoh Bahasa di Atas Kemampuan CFG",
+            body: "Bahasa L = { aⁿbⁿcⁿ | n ≥ 1 } gagal dikenali oleh PDA (Tipe-2), tetapi berhasil dikenali oleh CSG dan LBA karena head dapat bolak-balik menandai ketiga kelompok huruf.",
+            formula: "L = { abc, aabbcc, aaabbbccc, ... } ∈ Tipe-1 (CSL)"
+          }
+        ]
+      },
+      3: {
+        tag: "KLASIFIKASI CHOMSKY · TIPE-3",
+        title: "Tipe-3: Regular Grammar & Finite Automaton",
+        lead: "Tingkatan paling dasar dan paling ketat dalam Hierarki Chomsky. Tata bahasa reguler tidak memiliki memori tumpukan (stack) dan sangat efisien untuk pencocokan pola teks linear.",
+        blocks: [
+          {
+            heading: "Aturan Produksi Linear (Right / Left Linear)",
+            body: "Pada tata bahasa regular linear kanan, setiap produksi hanya berbentuk A → aB atau A → a (atau A → ε), di mana paling banyak ada satu variabel non-terminal di ujung kanan.",
+            formula: "A → aB | a | ε, dengan A, B ∈ V dan a ∈ Σ"
+          },
+          {
+            heading: "Mesin Pengenal: Finite Automaton (DFA / NFA)",
+            body: "Regular Language dikenali oleh Deterministic/Nondeterministic Finite Automaton dan diekspresikan secara praktis menggunakan Regular Expression (Regex).",
+            formula: "Regular Grammar ≡ DFA ≡ NFA ≡ Regular Expression"
+          },
+          {
+            heading: "Perbandingan dengan Tipe-2 (CFG)",
+            body: "Karena tidak punya stack, Tipe-3 tidak dapat mengenali tanda kurung bersarang atau aⁿbⁿ. Namun, setiap bahasa reguler otomatis merupakan bagian dari Context-Free Language.",
+            formula: "Tipe-3 (Regular) ⊂ Tipe-2 (Context-Free)"
+          }
+        ]
+      }
+    };
+
+    // Skenario Simulasi Pushdown Automaton (PDA)
+    const PDA_SIM_PRESETS = {
+      anbn: {
+        name: "L = { aⁿbⁿ | n ≥ 1 } — Input: aabb",
+        steps: [
+          { tape: ["a", "a", "b", "b", "ε"], head: 0, stack: ["Z₀"], state: "q0", op: "INIT", verdict: "Berjalan", note: "Kondisi awal di state q0. Stack hanya berisi simbol dasar Z₀, head siap membaca simbol pertama 'a'." },
+          { tape: ["a", "a", "b", "b", "ε"], head: 1, stack: ["Z₀", "A"], state: "q0", op: "PUSH(A)", verdict: "Berjalan", note: "Membaca 'a' pertama: PDA menumpuk (PUSH) simbol 'A' ke atas stack untuk mencatat kemunculan 'a'." },
+          { tape: ["a", "a", "b", "b", "ε"], head: 2, stack: ["Z₀", "A", "A"], state: "q0", op: "PUSH(A)", verdict: "Berjalan", note: "Membaca 'a' kedua: PDA kembali melakukan PUSH(A). Kini stack menyimpan dua simbol 'A'." },
+          { tape: ["a", "a", "b", "b", "ε"], head: 3, stack: ["Z₀", "A"], state: "q1", op: "POP(A)", verdict: "Berjalan", note: "Membaca 'b' pertama: PDA berpindah ke state q1 dan menghapus (POP) satu simbol 'A' dari puncak stack." },
+          { tape: ["a", "a", "b", "b", "ε"], head: 4, stack: ["Z₀"], state: "q1", op: "POP(A)", verdict: "Berjalan", note: "Membaca 'b' kedua: PDA melakukan POP(A) lagi sehingga seluruh 'A' habis terpasang dengan 'b'." },
+          { tape: ["a", "a", "b", "b", "ε"], head: 4, stack: ["Z₀"], state: "q_accept", op: "MATCH Z₀", verdict: "Diterima (ACCEPT)", note: "Input habis (ε) dan puncak stack kembali ke Z₀. String 'aabb' terbukti valid anggota L = { aⁿbⁿ }!" }
+        ]
+      },
+      palindrome: {
+        name: "Palindrom Tengah L = { wcwᴿ } — Input: abcba",
+        steps: [
+          { tape: ["a", "b", "c", "b", "a", "ε"], head: 0, stack: ["Z₀"], state: "q0", op: "INIT", verdict: "Berjalan", note: "Mulai di q0: membaca bagian awal w sebelum bertemu penanda tengah 'c'." },
+          { tape: ["a", "b", "c", "b", "a", "ε"], head: 1, stack: ["Z₀", "a"], state: "q0", op: "PUSH(a)", verdict: "Berjalan", note: "Membaca 'a': simpan ke stack dengan PUSH(a)." },
+          { tape: ["a", "b", "c", "b", "a", "ε"], head: 2, stack: ["Z₀", "a", "b"], state: "q0", op: "PUSH(b)", verdict: "Berjalan", note: "Membaca 'b': simpan ke puncak stack dengan PUSH(b)." },
+          { tape: ["a", "b", "c", "b", "a", "ε"], head: 3, stack: ["Z₀", "a", "b"], state: "q1", op: "SWITCH (c)", verdict: "Berjalan", note: "Membaca penanda tengah 'c': isi stack tidak diubah, mesin berpindah ke fase pencocokan q1." },
+          { tape: ["a", "b", "c", "b", "a", "ε"], head: 4, stack: ["Z₀", "a"], state: "q1", op: "POP(b)", verdict: "Berjalan", note: "Membaca 'b' cocok dengan puncak stack 'b' → lakukan POP(b)." },
+          { tape: ["a", "b", "c", "b", "a", "ε"], head: 5, stack: ["Z₀"], state: "q1", op: "POP(a)", verdict: "Berjalan", note: "Membaca 'a' cocok dengan puncak stack 'a' → lakukan POP(a)." },
+          { tape: ["a", "b", "c", "b", "a", "ε"], head: 5, stack: ["Z₀"], state: "q_accept", op: "MATCH Z₀", verdict: "Diterima (ACCEPT)", note: "Input selesai dan stack kosong kembali ke Z₀. String 'abcba' diterima sebagai palindrom!" }
+        ]
+      },
+      parens: {
+        name: "Kurung Seimbang — Input: (())",
+        steps: [
+          { tape: ["(", "(", ")", ")", "ε"], head: 0, stack: ["Z₀"], state: "q0", op: "INIT", verdict: "Berjalan", note: "Mulai pengecekan kurung seimbang pada input '(())'." },
+          { tape: ["(", "(", ")", ")", "ε"], head: 1, stack: ["Z₀", "("], state: "q0", op: "PUSH(()", verdict: "Berjalan", note: "Membaca kurung buka '(' pertama → PUSH('(') ke stack." },
+          { tape: ["(", "(", ")", ")", "ε"], head: 2, stack: ["Z₀", "(", "("], state: "q0", op: "PUSH(()", verdict: "Berjalan", note: "Membaca kurung buka '(' kedua → PUSH('(') ke stack." },
+          { tape: ["(", "(", ")", ")", "ε"], head: 3, stack: ["Z₀", "("], state: "q0", op: "POP(()", verdict: "Berjalan", note: "Membaca kurung tutup ')' → cocokkan dan POP satu '(' dari puncak stack." },
+          { tape: ["(", "(", ")", ")", "ε"], head: 4, stack: ["Z₀"], state: "q0", op: "POP(()", verdict: "Berjalan", note: "Membaca kurung tutup ')' kedua → POP sisa '(' dari stack." },
+          { tape: ["(", "(", ")", ")", "ε"], head: 4, stack: ["Z₀"], state: "q_accept", op: "MATCH Z₀", verdict: "Diterima (ACCEPT)", note: "Semua kurung tertutup tepat pada pasangannya dan stack kembali ke Z₀." }
+        ]
+      }
+    };
+
+    // Daftar Topik Pemetaan Diagnostik Kuis
+    const DIAGNOSTIC_TOPICS = [
+      { id: 0, tag: "TOPIK 01", title: "What & Klasifikasi Chomsky" },
+      { id: 1, tag: "TOPIK 02", title: "Why & How (Derivasi & Ambiguitas)" },
+      { id: 2, tag: "TOPIK 03", title: "Mesin Logic PDA & Examples CFL" },
+      { id: 3, tag: "TOPIK 04", title: "Pemanfaatan TBFO di Dunia Nyata" }
+    ];
+
+    // Bank 20 Soal Evaluasi Diagnostik
+    const QUIZ_QUESTIONS = [
+      // Topik 0: What & Klasifikasi Chomsky (5 soal)
+      {
+        module: 0,
+        topic: "Topik 01 · What & Chomsky",
+        q: "Dalam definisi formal Context-Free Grammar G = (V, Σ, R, S), bentuk aturan produksi pada himpunan R adalah...",
+        options: [
+          "A → α, dengan A ∈ V (satu simbol non-terminal) dan α ∈ (V ∪ Σ)*",
+          "αAβ → αγβ, dengan panjang ruas kanan minimal sama dengan ruas kiri",
+          "α → β, dengan α hanya boleh berisi simbol terminal",
+          "A → aB, tanpa boleh menghasilkan string kosong ε"
+        ],
+        answer: 0,
+        explain: "Disebut 'context-free' karena ruas kiri hanya memuat satu variabel non-terminal tunggal A tanpa syarat simbol tetangga di kiri atau kanannya."
+      },
+      {
+        module: 0,
+        topic: "Topik 01 · What & Chomsky",
+        q: "Dalam Hierarki Chomsky, Context-Free Grammar (CFG) menempati tingkatan...",
+        options: [
+          "Tipe-0 (Unrestricted)",
+          "Tipe-1 (Context-Sensitive)",
+          "Tipe-2 (Context-Free)",
+          "Tipe-3 (Regular)"
+        ],
+        answer: 2,
+        explain: "Urutan Hierarki Chomsky: Tipe-3 (Regular) ⊂ Tipe-2 (Context-Free) ⊂ Tipe-1 (Context-Sensitive) ⊂ Tipe-0 (Unrestricted)."
+      },
+      {
+        module: 0,
+        topic: "Topik 01 · What & Chomsky",
+        q: "Apa yang dimaksud dengan Context-Free Language L(G)?",
+        options: [
+          "Himpunan semua simbol non-terminal yang ada di dalam tata bahasa G",
+          "Himpunan seluruh untai simbol terminal w ∈ Σ* yang dapat diturunkan dari simbol awal S",
+          "Himpunan state penerima pada Finite Automaton",
+          "Himpunan aturan produksi yang menghasilkan string kosong"
+        ],
+        answer: 1,
+        explain: "L(G) = { w ∈ Σ* | S ⇒* w }, yakni seluruh kalimat/string akhir yang tersusun murni dari simbol terminal hasil derivasi S."
+      },
+      {
+        module: 0,
+        topic: "Topik 01 · What & Chomsky",
+        q: "Hubungan himpunan antara kelas Regular Language dan Context-Free Language (CFL) adalah...",
+        options: [
+          "Setiap Regular Language pasti juga merupakan Context-Free Language (Regular ⊂ CFL)",
+          "Setiap Context-Free Language pasti merupakan Regular Language",
+          "Regular Language dan CFL saling lepas tanpa irisan",
+          "CFL lebih sempit dibandingkan Regular Language"
+        ],
+        answer: 0,
+        explain: "Setiap Regular Grammar (A → aB | a) memenuhi syarat bentuk aturan CFG (A → α), sehingga semua bahasa reguler otomatis termasuk CFL."
+      },
+      {
+        module: 0,
+        topic: "Topik 01 · What & Chomsky",
+        q: "Pada tuple G = (V, Σ, R, S), hubungan antara himpunan variabel V dan himpunan terminal Σ adalah...",
+        options: [
+          "V dan Σ harus memiliki elemen yang sama persis",
+          "V ∩ Σ = ∅ (saling lepas, tidak boleh ada simbol yang merangkap terminal sekaligus non-terminal)",
+          "Σ harus merupakan himpunan bagian dari V",
+          "V boleh himpunan kosong tanpa simbol awal"
+        ],
+        answer: 1,
+        explain: "Simbol non-terminal (V) berfungsi sebagai variabel pembantu derivasi, sedangkan terminal (Σ) adalah alfabet pembentuk string akhir, sehingga keduanya harus saling lepas."
+      },
+
+      // Topik 1: Why & How CFG (5 soal)
+      {
+        module: 1,
+        topic: "Topik 02 · Why & How CFG",
+        q: "Mengapa Finite Automata (DFA/NFA) tidak mampu mengenali bahasa L = { aⁿbⁿ | n ≥ 1 }?",
+        options: [
+          "Karena DFA tidak memiliki state awal",
+          "Karena DFA hanya memiliki memori state berhingga tanpa stack untuk menghitung jumlah 'a' yang tak terbatas",
+          "Karena alfabet {a, b} terlalu besar untuk DFA",
+          "Karena L = { aⁿbⁿ } termasuk bahasa Tipe-0"
+        ],
+        answer: 1,
+        explain: "DFA tidak mempunyai memori eksternal untuk mencatat berapa banyak simbol 'a' telah dibaca agar bisa dicocokkan tepat sama dengan jumlah 'b'."
+      },
+      {
+        module: 1,
+        topic: "Topik 02 · Why & How CFG",
+        q: "Apa perbedaan antara Leftmost Derivation dan Rightmost Derivation pada CFG?",
+        options: [
+          "Leftmost menghasilkan string terbalik, Rightmost menghasilkan string normal",
+          "Leftmost selalu menjabarkan variabel non-terminal paling kiri terlebih dahulu, sedangkan Rightmost menjabarkan yang paling kanan lebih dulu",
+          "Leftmost hanya untuk bahasa reguler, Rightmost hanya untuk Mesin Turing",
+          "Keduanya menghasilkan Parse Tree yang berbeda untuk tata bahasa tidak ambigu"
+        ],
+        answer: 1,
+        explain: "Keduanya hanya berbeda urutan langkah ekspansi variabel non-terminal, namun menghasilkan pohon sintaksis yang sama pada tata bahasa tak ambigu."
+      },
+      {
+        module: 1,
+        topic: "Topik 02 · Why & How CFG",
+        q: "Sebuah Context-Free Grammar dikatakan ambigu apabila...",
+        options: [
+          "Memiliki lebih dari satu simbol terminal",
+          "Terdapat minimal satu string dalam bahasanya yang dapat dibentuk oleh dua atau lebih Parse Tree yang berbeda",
+          "Tidak memiliki aturan produksi rekursif",
+          "Hanya bisa menghasilkan satu string tunggal"
+        ],
+        answer: 1,
+        explain: "Ambiguitas menyebabkan satu ekspresi (seperti 2 + 3 * 4) memiliki dua interpretasi struktur pohon yang berbeda."
+      },
+      {
+        module: 1,
+        topic: "Topik 02 · Why & How CFG",
+        q: "Bagaimana cara standar menghilangkan ambiguitas prioritas operator (+ dan *) pada tata bahasa ekspresi aritmetika?",
+        options: [
+          "Menghapus seluruh tanda kurung dari alfabet",
+          "Memisahkan tingkat variabel non-terminal (misal E untuk penjumlahan, T untuk perkalian, F untuk faktor/kurung)",
+          "Mengubah CFG menjadi Regular Expression",
+          "Melarang penggunaan simbol terminal angka"
+        ],
+        answer: 1,
+        explain: "Dengan memecah aturan menjadi E → E + T | T dan T → T * F | F, operasi perkalian (T) berada lebih dalam di pohon sehingga dievaluasi lebih dulu dibanding penjumlahan (E)."
+      },
+      {
+        module: 1,
+        topic: "Topik 02 · Why & How CFG",
+        q: "Pada sebuah Parse Tree (pohon sintaksis) untuk string w, apa isi dari simpul-simpul daun (leaves) jika dibaca dari kiri ke kanan?",
+        options: [
+          "Seluruh aturan produksi yang tidak terpakai",
+          "Deretan simbol terminal yang membentuk string w itu sendiri",
+          "Hanya simbol awal S yang diulang-ulang",
+          "Daftar state pada Pushdown Automaton"
+        ],
+        answer: 1,
+        explain: "Akar pohon adalah simbol awal S, simpul cabang adalah non-terminal, dan daun-daunnya membentuk string terminal akhir w."
+      },
+
+      // Topik 2: Mesin Logic PDA & Examples CFL (5 soal)
+      {
+        module: 2,
+        topic: "Topik 03 · Mesin Logic PDA",
+        q: "Komponen tambahan utama yang membedakan Pushdown Automaton (PDA) dari Finite Automaton adalah...",
+        options: [
+          "Pita dua arah dengan panjang terbatas",
+          "Memori Stack berprinsip LIFO (Last-In, First-Out)",
+          "Register aritmetika floating-point",
+          "Tabel hash berkapasitas tetap"
+        ],
+        answer: 1,
+        explain: "Stack memungkinkan PDA menumpuk (PUSH) simbol saat membaca bagian awal struktur bersarang lalu mencocokkannya (POP) saat membaca bagian penutup."
+      },
+      {
+        module: 2,
+        topic: "Topik 03 · Mesin Logic PDA",
+        q: "Dalam definisi formal PDA M = (Q, Σ, Γ, δ, q₀, Z₀, F), simbol Z₀ melambangkan...",
+        options: [
+          "State penolak otomatis",
+          "Simbol awal/dasar yang berada di dasar Stack sebelum input dibaca",
+          "Simbol terminal kosong pada pita input",
+          "Jumlah maksimum langkah komputasi"
+        ],
+        answer: 1,
+        explain: "Z₀ (initial stack symbol) menandai dasar stack sehingga PDA dapat mendeteksi kapan seluruh simbol yang di-PUSH telah habis di-POP."
+      },
+      {
+        module: 2,
+        topic: "Topik 03 · Mesin Logic PDA",
+        q: "Aturan produksi CFG manakah yang membangkitkan bahasa L = { aⁿbⁿ | n ≥ 1 }?",
+        options: [
+          "S → aSb | ab",
+          "S → aS | bS | ε",
+          "S → abS | ba",
+          "S → aaSb | b"
+        ],
+        answer: 0,
+        explain: "Setiap aplikasi S → aSb menambahkan satu 'a' di kiri dan satu 'b' di kanan secara seimbang, lalu diakhiri dengan S → ab untuk n = 1."
+      },
+      {
+        module: 2,
+        topic: "Topik 03 · Mesin Logic PDA",
+        q: "Mengapa bahasa L = { aⁿbⁿcⁿ | n ≥ 1 } BUKAN merupakan Context-Free Language?",
+        options: [
+          "Karena PDA hanya memiliki satu Stack, sehingga tidak bisa mencocokkan tiga kelompok simbol sekaligus",
+          "Karena huruf 'c' tidak diizinkan dalam alfabet CFG",
+          "Karena jumlah string di dalamnya berhingga",
+          "Karena L = { aⁿbⁿcⁿ } termasuk Regular Language"
+        ],
+        answer: 0,
+        explain: "Satu stack hanya mampu mencocokkan dua kelompok yang saling berpasangan (seperti aⁿ dengan bⁿ); untuk tiga kelompok dibutuhkan LBA (Tipe-1)."
+      },
+      {
+        module: 2,
+        topic: "Topik 03 · Mesin Logic PDA",
+        q: "Bagaimana hubungan daya pengenalan antara Deterministic PDA (DPDA) dan Non-Deterministic PDA (NPDA)?",
+        options: [
+          "L(DPDA) dan L(NPDA) sama persis untuk semua bahasa",
+          "L(DPDA) merupakan himpunan bagian sejati dari L(NPDA), dan L(NPDA) tepat sama dengan seluruh kelas CFL",
+          "DPDA lebih kuat daripada Mesin Turing",
+          "NPDA tidak dapat mengenali bahasa reguler"
+        ],
+        answer: 1,
+        explain: "Berbeda dengan DFA = NFA pada bahasa reguler, pada PDA sifat non-deterministik menambah daya ekspresi (misalnya untuk mengenali palindrom tanpa penanda tengah)."
+      },
+
+      // Topik 3: Pemanfaatan TBFO (5 soal)
+      {
+        module: 3,
+        topic: "Topik 04 · Pemanfaatan TBFO",
+        q: "Dalam arsitektur Compiler, peran Context-Free Grammar (CFG) terletak pada tahap...",
+        options: [
+          "Syntax Analysis (Parsing) untuk memeriksa struktur tata bahasa dan membentuk Parse Tree / AST",
+          "Manajemen alokasi memori fisik RAM pada sistem operasi",
+          "Kompresi gambar bitmap",
+          "Enkripsi kunci publik RSA"
+        ],
+        answer: 0,
+        explain: "Scanner/Lexer menggunakan Regex & DFA (Tipe-3) untuk tokenisasi, lalu Parser menggunakan CFG (Tipe-2) untuk memvalidasi struktur sintaksis kode."
+      },
+      {
+        module: 3,
+        topic: "Topik 04 · Pemanfaatan TBFO",
+        q: "Mengapa validasi dokumen bersarang seperti JSON, XML, dan tag HTML memerlukan parser berbasis CFG/PDA dibanding Regex murni?",
+        options: [
+          "Karena Regex tidak bisa membaca huruf kapital",
+          "Karena JSON/XML/HTML memiliki kedalaman kurung atau tag pembuka-penutup bersarang (nested) yang tak terbatas",
+          "Karena JSON hanya terdiri dari angka biner",
+          "Karena browser tidak mendukung Regular Expression"
+        ],
+        answer: 1,
+        explain: "Pencocokan tag pembuka <div>...</div> atau kurung kurawal JSON bertingkat adalah masalah bebas konteks yang membutuhkan memori stack."
+      },
+      {
+        module: 3,
+        topic: "Topik 04 · Pemanfaatan TBFO",
+        q: "Penerapan teori bahasa formal pada bidang Natural Language Processing (NLP) contohnya adalah...",
+        options: [
+          "Mengatur kecepatan kipas prosesor",
+          "Menganalisis struktur sintaksis kalimat (Subject–Verb–Object) menggunakan CFG dan Probabilistic CFG (PCFG)",
+          "Mengganti protokol kabel jaringan fisik",
+          "Menghitung checksum paket IP"
+        ],
+        answer: 1,
+        explain: "Noam Chomsky awalnya merumuskan hierarki tata bahasa formal untuk memodelkan struktur sintaksis bahasa manusia, yang kini dipakai luas dalam parser NLP."
+      },
+      {
+        module: 3,
+        topic: "Topik 04 · Pemanfaatan TBFO",
+        q: "Dalam rekayasa perangkat lunak dan jaringan komputer, Finite State Machine (FSM) dimanfaatkan untuk...",
+        options: [
+          "Memodelkan transisi status protokol komunikasi (seperti TCP Handshake) dan alur status aplikasi agar deterministik",
+          "Menyimpan basis data video berukuran terabyte",
+          "Menghitung integral lipat tiga",
+          "Menggantikan seluruh fungsi compiler C++"
+        ],
+        answer: 0,
+        explain: "FSM memastikan setiap kombinasi state dan event masukan menghasilkan transisi state berikutnya yang terdefinisi jelas dan bebas ambiguitas."
+      },
+      {
+        module: 3,
+        topic: "Topik 04 · Pemanfaatan TBFO",
+        q: "Bagaimana peran teori otomata dalam bidang Keamanan Siber (Cybersecurity) dan Verifikasi Sistem?",
+        options: [
+          "Mencocokkan pola serangan pada IDS/WAF secara cepat serta memverifikasi sistem kritis bebas deadlock melalui Model Checking",
+          "Meningkatkan resolusi layar monitor",
+          "Menghapus kebutuhan firewall pada jaringan",
+          "Mengubah semua bahasa pemrograman menjadi bahasa reguler"
+        ],
+        answer: 0,
+        explain: "Otomata pengenal pola dipakai pada Intrusion Detection System (IDS), sedangkan automata pada Model Checking memverifikasi kebenaran alur perangkat lunak/keras."
+      }
+    ];
+
+    // =========================================================================
+    // LOGIKA APLIKASI INTERAKTIF
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      // A. Terapkan Logo Web & Favicon jika WEB_LOGO_URL diisi
+      const brandLogoImg = document.getElementById("brandLogoImg");
+      const brandMonogram = document.getElementById("brandMonogram");
+      const dynamicFavicon = document.getElementById("dynamicFavicon");
+
+      if (WEB_LOGO_URL && WEB_LOGO_URL.trim() !== "") {
+        const cleanLogoUrl = WEB_LOGO_URL.trim();
+        brandLogoImg.src = cleanLogoUrl;
+        brandLogoImg.classList.remove("hidden");
+        brandMonogram.classList.add("hidden");
+        if (dynamicFavicon) {
+          dynamicFavicon.href = cleanLogoUrl;
+        }
+        brandLogoImg.addEventListener("error", () => {
+          brandLogoImg.classList.add("hidden");
+          brandMonogram.classList.remove("hidden");
+        });
+      }
+
+      // 1. Navbar Scroll, Active Pill Indicator & Reveal Animation
+      const navbar = document.getElementById("navbar");
+      const navLinks = Array.from(document.querySelectorAll(".nav-links a"));
+      const trackedSections = navLinks
+        .map((link) => document.querySelector(link.getAttribute("href")))
+        .filter(Boolean);
+
+      function updateActiveNavPill() {
+        navbar.classList.toggle("scrolled", window.scrollY > 20);
+        const scrollMarker = window.scrollY + 180;
+        let currentId = trackedSections[0] ? trackedSections[0].id : "";
+
+        trackedSections.forEach((sec) => {
+          if (scrollMarker >= sec.offsetTop) {
+            currentId = sec.id;
+          }
+        });
+
+        navLinks.forEach((link) => {
+          const isMatch = link.getAttribute("href") === `#${currentId}`;
+          link.classList.toggle("active", isMatch);
+        });
+      }
+
+      window.addEventListener("scroll", updateActiveNavPill, { passive: true });
+      updateActiveNavPill();
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("visible");
+            }
+          });
+        },
+        { threshold: 0.1 }
+      );
+      document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+
+      // 2. Render 5 Kartu Topik CFG & CFL + Interaksi Klasifikasi Chomsky
+      const topicGrid = document.getElementById("topicGrid");
+      const detailTag = document.getElementById("detailTag");
+      const detailTitle = document.getElementById("detailTitle");
+      const detailLead = document.getElementById("detailLead");
+      const detailColumns = document.getElementById("detailColumns");
+
+      function selectTopic(topicId) {
+        const item = CFG_TOPICS_DATA.find((t) => t.id === topicId) || CFG_TOPICS_DATA[0];
+        document.querySelectorAll("#topicGrid .module-card").forEach((card) => {
+          card.classList.toggle("active", Number(card.dataset.id) === item.id);
+        });
+        document.querySelectorAll("[data-chomsky-type]").forEach((layer) => {
+          layer.classList.toggle("selected", Number(layer.dataset.chomskyType) === 2);
+        });
+
+        detailTag.textContent = item.tag;
+        detailTitle.textContent = item.title;
+        detailLead.textContent = item.lead;
+        detailColumns.innerHTML = item.blocks
+          .map(
+            (b) => `
+            <div class="concept-block">
+              <h4>${b.heading}</h4>
+              <p>${b.body}</p>
+              <code class="formula-pill">${b.formula}</code>
+            </div>
+          `
+          )
+          .join("");
+      }
+
+      function selectChomskyType(typeId) {
+        document.querySelectorAll("[data-chomsky-type]").forEach((layer) => {
+          layer.classList.toggle("selected", Number(layer.dataset.chomskyType) === typeId);
+        });
+
+        if (typeId === 2) {
+          selectTopic(0);
+          return;
+        }
+
+        const mat = CHOMSKY_TYPE_MATERIALS[typeId];
+        if (!mat) return;
+
+        document.querySelectorAll("#topicGrid .module-card").forEach((card) => {
+          card.classList.remove("active");
+        });
+
+        detailTag.textContent = mat.tag;
+        detailTitle.textContent = mat.title;
+        detailLead.textContent = mat.lead;
+        detailColumns.innerHTML = mat.blocks
+          .map(
+            (b) => `
+            <div class="concept-block">
+              <h4>${b.heading}</h4>
+              <p>${b.body}</p>
+              <code class="formula-pill">${b.formula}</code>
+            </div>
+          `
+          )
+          .join("");
+      }
+
+      document.querySelectorAll("[data-chomsky-type]").forEach((layerEl) => {
+        const handleLayerSelect = () => {
+          const typeId = Number(layerEl.dataset.chomskyType);
+          selectChomskyType(typeId);
+          const detailEl = document.getElementById("topicDetailBox") || document.getElementById("cfg-cfl");
+          if (detailEl) {
+            detailEl.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        };
+        layerEl.addEventListener("click", handleLayerSelect);
+        layerEl.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            handleLayerSelect();
+          }
+        });
+      });
+
+      CFG_TOPICS_DATA.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "module-card reveal";
+        card.dataset.id = item.id;
+        card.innerHTML = `
+          <div>
+            <div class="mod-num">${item.tag}</div>
+            <h3>${item.shortLabel}</h3>
+            <p>${item.shortDesc}</p>
+          </div>
+          <span class="mod-link">Baca Bahasan &rarr;</span>
+        `;
+        card.addEventListener("click", () => selectTopic(item.id));
+        topicGrid.appendChild(card);
+        observer.observe(card);
+      });
+
+      document.querySelectorAll("[data-jump-topic]").forEach((stepEl) => {
+        const jumpHandler = () => {
+          const targetId = Number(stepEl.dataset.jumpTopic);
+          selectTopic(targetId);
+          const detailEl = document.getElementById("topicDetailBox") || document.getElementById("cfg-cfl");
+          if (detailEl) {
+            detailEl.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        };
+        stepEl.addEventListener("click", jumpHandler);
+        stepEl.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            jumpHandler();
+          }
+        });
+      });
+
+      selectTopic(0);
+
+      // 3. Simulator Interaktif Pushdown Automaton (PDA)
+      const simPreset = document.getElementById("simPreset");
+      const tapeCells = document.getElementById("tapeCells");
+      const stackContainer = document.getElementById("stackContainer");
+      const simState = document.getElementById("simState");
+      const simStackOp = document.getElementById("simStackOp");
+      const simStepCount = document.getElementById("simStepCount");
+      const simVerdict = document.getElementById("simVerdict");
+      const simExplanation = document.getElementById("simExplanation");
+      const btnStep = document.getElementById("btnStep");
+      const btnAuto = document.getElementById("btnAuto");
+      const btnReset = document.getElementById("btnReset");
+
+      let currentPresetKey = "anbn";
+      let stepIdx = 0;
+      let autoTimer = null;
+
+      function renderSimulator() {
+        const preset = PDA_SIM_PRESETS[currentPresetKey];
+        const current = preset.steps[stepIdx];
+
+        simState.textContent = current.state;
+        simStackOp.textContent = current.op;
+        simStepCount.textContent = `${stepIdx} / ${preset.steps.length - 1}`;
+        simVerdict.textContent = current.verdict;
+        simExplanation.textContent = current.note;
+
+        tapeCells.innerHTML = current.tape
+          .map(
+            (sym, idx) => `
+            <div class="tape-cell ${idx === current.head ? "head" : ""}">
+              ${sym}
+            </div>
+          `
+          )
+          .join("");
+
+        stackContainer.innerHTML = current.stack
+          .map((item, idx) => {
+            const isTop = idx === current.stack.length - 1;
+            return `<div class="stack-item ${isTop ? "top" : ""}">${item}${isTop ? "  ← TOP" : ""}</div>`;
+          })
+          .join("");
+      }
+
+      function stopAuto() {
+        if (autoTimer) {
+          clearInterval(autoTimer);
+          autoTimer = null;
+          btnAuto.textContent = "Jalankan Otomatis";
+        }
+      }
+
+      function nextStep() {
+        const preset = PDA_SIM_PRESETS[currentPresetKey];
+        if (stepIdx < preset.steps.length - 1) {
+          stepIdx++;
+          renderSimulator();
+        } else {
+          stopAuto();
+        }
+      }
+
+      simPreset.addEventListener("change", (e) => {
+        stopAuto();
+        currentPresetKey = e.target.value;
+        stepIdx = 0;
+        renderSimulator();
+      });
+
+      btnStep.addEventListener("click", () => {
+        stopAuto();
+        nextStep();
+      });
+
+      btnAuto.addEventListener("click", () => {
+        if (autoTimer) {
+          stopAuto();
+          return;
+        }
+        const preset = PDA_SIM_PRESETS[currentPresetKey];
+        if (stepIdx >= preset.steps.length - 1) {
+          stepIdx = 0;
+          renderSimulator();
+        }
+        btnAuto.textContent = "Hentikan";
+        autoTimer = setInterval(() => {
+          if (stepIdx < PDA_SIM_PRESETS[currentPresetKey].steps.length - 1) {
+            nextStep();
+          } else {
+            stopAuto();
+          }
+        }, 1250);
+      });
+
+      btnReset.addEventListener("click", () => {
+        stopAuto();
+        stepIdx = 0;
+        renderSimulator();
+      });
+
+      renderSimulator();
+
+      // 4. Evaluasi Diagnostik Interaktif (20 Soal)
+      let activeQuestions = [...QUIZ_QUESTIONS];
+      let qIndex = 0;
+      let userAnswers = new Map();
+      let answeredCurrent = false;
+
+      const quizCounter = document.getElementById("quizCounter");
+      const quizTopic = document.getElementById("quizTopic");
+      const quizProgressFill = document.getElementById("quizProgressFill");
+      const quizQuestion = document.getElementById("quizQuestion");
+      const quizOptions = document.getElementById("quizOptions");
+      const quizFeedback = document.getElementById("quizFeedback");
+      const btnNextQuestion = document.getElementById("btnNextQuestion");
+      const quizBody = document.getElementById("quizBody");
+      const quizResult = document.getElementById("quizResult");
+      const resultScoreTitle = document.getElementById("resultScoreTitle");
+      const resultSummaryText = document.getElementById("resultSummaryText");
+      const diagnosticGrid = document.getElementById("diagnosticGrid");
+      const btnRetryWrong = document.getElementById("btnRetryWrong");
+      const btnRestartAll = document.getElementById("btnRestartAll");
+
+      function renderQuestion() {
+        answeredCurrent = false;
+        btnNextQuestion.disabled = true;
+        quizFeedback.classList.add("hidden");
+
+        const item = activeQuestions[qIndex];
+        const total = activeQuestions.length;
+        quizCounter.textContent = `Soal ${qIndex + 1} dari ${total}`;
+        quizTopic.textContent = item.topic;
+        quizProgressFill.style.width = `${((qIndex + 1) / total) * 100}%`;
+        quizQuestion.textContent = item.q;
+        btnNextQuestion.textContent = qIndex === total - 1 ? "Lihat Pemetaan Hasil" : "Soal Berikutnya";
+
+        quizOptions.innerHTML = "";
+        item.options.forEach((optText, idx) => {
+          const btn = document.createElement("button");
+          btn.className = "option-btn";
+          btn.textContent = `${String.fromCharCode(65 + idx)}. ${optText}`;
+          btn.addEventListener("click", () => handleSelectOption(idx));
+          quizOptions.appendChild(btn);
+        });
+      }
+
+      function handleSelectOption(selectedIdx) {
+        if (answeredCurrent) return;
+        answeredCurrent = true;
+
+        const item = activeQuestions[qIndex];
+        const isCorrect = selectedIdx === item.answer;
+        userAnswers.set(item, isCorrect);
+
+        const allBtns = quizOptions.querySelectorAll(".option-btn");
+        allBtns.forEach((b, idx) => {
+          b.disabled = true;
+          if (idx === item.answer) b.classList.add("correct");
+          if (idx === selectedIdx && !isCorrect) b.classList.add("wrong");
+        });
+
+        quizFeedback.innerHTML = `<strong>${isCorrect ? "Tepat!" : "Kurang tepat."}</strong> ${item.explain}`;
+        quizFeedback.classList.remove("hidden");
+        btnNextQuestion.disabled = false;
+      }
+
+      function showDiagnosticResults() {
+        quizBody.classList.add("hidden");
+        quizResult.classList.remove("hidden");
+
+        let totalCorrect = 0;
+        userAnswers.forEach((val) => {
+          if (val) totalCorrect++;
+        });
+
+        const totalAsked = activeQuestions.length;
+        resultScoreTitle.textContent = `Skor Akhir: ${totalCorrect} / ${totalAsked}`;
+        resultSummaryText.textContent =
+          totalCorrect === totalAsked
+            ? "Sempurna! Seluruh konsep CFG, CFL, Mesin Logic PDA, serta Pemanfaatan TBFO sudah kamu kuasai dengan solid."
+            : "Berikut rincian penguasaan tiap topik agar kamu bisa langsung fokus mengulang bagian yang belum maksimal.";
+
+        diagnosticGrid.innerHTML = DIAGNOSTIC_TOPICS.map((mod) => {
+          const modQuestions = activeQuestions.filter((q) => q.module === mod.id);
+          if (modQuestions.length === 0) return "";
+          const modCorrect = modQuestions.filter((q) => userAnswers.get(q)).length;
+          const isStrong = modCorrect === modQuestions.length;
+          return `
+            <div class="diag-card">
+              <div class="mod-num">${mod.tag}</div>
+              <h4>${mod.title}</h4>
+              <p>Benar <strong>${modCorrect}</strong> dari <strong>${modQuestions.length}</strong> soal</p>
+              <span class="diag-badge ${isStrong ? "diag-strong" : "diag-review"}">
+                ${isStrong ? "Sudah Kuat" : "Perlu Diulang"}
+              </span>
+            </div>
+          `;
+        }).join("");
+
+        const wrongCount = activeQuestions.filter((q) => !userAnswers.get(q)).length;
+        btnRetryWrong.style.display = wrongCount > 0 ? "inline-flex" : "none";
+      }
+
+      btnNextQuestion.addEventListener("click", () => {
+        if (qIndex < activeQuestions.length - 1) {
+          qIndex++;
+          renderQuestion();
+        } else {
+          showDiagnosticResults();
+        }
+      });
+
+      btnRetryWrong.addEventListener("click", () => {
+        const wrongList = activeQuestions.filter((q) => !userAnswers.get(q));
+        if (wrongList.length === 0) return;
+        activeQuestions = wrongList;
+        qIndex = 0;
+        userAnswers.clear();
+        quizResult.classList.add("hidden");
+        quizBody.classList.remove("hidden");
+        renderQuestion();
+      });
+
+      btnRestartAll.addEventListener("click", () => {
+        activeQuestions = [...QUIZ_QUESTIONS];
+        qIndex = 0;
+        userAnswers.clear();
+        quizResult.classList.add("hidden");
+        quizBody.classList.remove("hidden");
+        renderQuestion();
+      });
+
+      renderQuestion();
+    });
+  </script>
+</body>
+</html>
