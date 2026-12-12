@@ -1,1 +1,1972 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NURUL AZISA — Bahasa Formal & Otomata</title>
+  <link id="dynamicFavicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='18' fill='%233A1C3A'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23FFFDFC' font-family='Georgia,serif' font-weight='bold' font-size='26'>NA</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-ivory: #FFFDFC;
+      --bg-blush: #FDF6F9;
+      --plum-deep: #3A1C3A;
+      --plum-dark: #2B142B;
+      --rose-primary: #C86D96;
+      --rose-hover: #B55482;
+      --champagne: #D9B98E;
+      --champagne-soft: #F7EFE4;
+      --text-main: #2E1A2E;
+      --text-muted: #6B5368;
+      --border-soft: rgba(58, 28, 58, 0.1);
+      --shadow-card: 0 14px 36px rgba(58, 28, 58, 0.06);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-ivory);
+      color: var(--text-main);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: min(1120px, 92%);
+      margin: 0 auto;
+    }
+
+    /* Navbar Frosted Glass */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 253, 252, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid transparent;
+      transition: all 0.3s ease;
+    }
+
+    .navbar.scrolled {
+      border-bottom-color: var(--border-soft);
+      box-shadow: 0 6px 24px rgba(58, 28, 58, 0.05);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.95rem 0;
+      gap: 1rem;
+    }
+
+    .brand {
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .brand-logo-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--plum-deep) 0%, #5B2B5B 100%);
+      border: 2px solid var(--champagne);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(58, 28, 58, 0.14);
+    }
+
+    .brand-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand-monogram {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: 0.05em;
+      color: #FFFDFC;
+      line-height: 1;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      font-size: 1.38rem;
+      letter-spacing: 0.06em;
+      color: var(--plum-deep);
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      color: var(--rose-primary);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.65rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--plum-deep);
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: color 0.2s ease;
+      padding: 0.35rem 0;
+    }
+
+    .nav-links a:hover {
+      color: var(--rose-primary);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.8rem 1.5rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: all 0.25s ease;
+      font-family: inherit;
+    }
+
+    .btn-sm {
+      padding: 0.55rem 1.1rem;
+      font-size: 0.85rem;
+    }
+
+    .btn-primary {
+      background: var(--plum-deep);
+      color: #FFFDFC;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--rose-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--bg-blush);
+      color: var(--plum-deep);
+      border-color: rgba(200, 109, 150, 0.35);
+    }
+
+    .btn-secondary:hover {
+      background: #F9EBF2;
+      border-color: var(--rose-primary);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border-color: var(--border-soft);
+    }
+
+    .btn-ghost:hover {
+      color: var(--plum-deep);
+      border-color: var(--plum-deep);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 3.8rem 0 4rem;
+      background: radial-gradient(circle at top right, #FDF6F9 0%, #FFFDFC 62%);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 2.4rem;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--rose-hover);
+      background: var(--bg-blush);
+      border: 1px solid rgba(200, 109, 150, 0.28);
+      padding: 0.32rem 0.82rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Cormorant Garamond', serif;
+      color: var(--plum-dark);
+      line-height: 1.18;
+    }
+
+    h1 {
+      font-size: clamp(2.15rem, 3.8vw, 3.05rem);
+      margin-bottom: 1.1rem;
+    }
+
+    h2 {
+      font-size: clamp(1.85rem, 3vw, 2.4rem);
+      margin-bottom: 0.6rem;
+    }
+
+    .hero-desc {
+      font-size: 1.03rem;
+      color: var(--text-muted);
+      margin-bottom: 1.8rem;
+      max-width: 56ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+    }
+
+    /* YouTube Space Card beside Hero */
+    .hero-side {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .yt-preview-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 1.15rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .yt-meta-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .yt-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--rose-hover);
+      background: var(--bg-blush);
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .yt-id-hint {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .yt-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--plum-dark) 0%, #592859 55%, var(--rose-hover) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .yt-poster {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 1.25rem;
+      color: #FFFDFC;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+      width: 100%;
+      height: 100%;
+      justify-content: center;
+    }
+
+    .yt-play-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: rgba(255, 253, 252, 0.95);
+      color: var(--plum-deep);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      padding-left: 3px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.28);
+    }
+
+    .yt-poster-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.45rem;
+      line-height: 1.15;
+    }
+
+    .yt-poster-sub {
+      font-size: 0.8rem;
+      opacity: 0.92;
+    }
+
+    .yt-player-slot,
+    .yt-player-slot iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    /* Horizontal 4-Module Roadmap Card */
+    .hero-card {
+      margin-top: 2.5rem;
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 1.45rem 1.65rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-header-mini {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding-bottom: 0.85rem;
+      margin-bottom: 1.15rem;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--champagne);
+    }
+
+    .dot:first-child { background: var(--rose-primary); }
+    .dot:nth-child(2) { background: var(--plum-deep); }
+
+    .mini-title {
+      margin-left: 0.4rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .roadmap-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.15rem;
+    }
+
+    .roadmap-list li {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.65rem;
+      padding: 1rem 1.05rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-ivory);
+      border: 1.5px solid var(--border-soft);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .roadmap-list li:hover {
+      border-color: var(--rose-primary);
+      background: var(--bg-blush);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgba(58, 28, 58, 0.08);
+    }
+
+    .roadmap-list li:not(:last-child)::after {
+      content: "→";
+      position: absolute;
+      right: -0.92rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--rose-primary);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .roadmap-step-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .step-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--champagne-soft);
+      color: var(--plum-deep);
+      border: 1px solid rgba(217, 185, 142, 0.6);
+      padding: 0.22rem 0.55rem;
+      border-radius: 8px;
+    }
+
+    .step-jump-hint {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--rose-hover);
+      opacity: 0.8;
+    }
+
+    .roadmap-list strong {
+      display: block;
+      font-size: 0.92rem;
+      line-height: 1.35;
+      color: var(--plum-dark);
+      margin-bottom: 0.25rem;
+    }
+
+    .roadmap-list small {
+      display: block;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      line-height: 1.45;
+    }
+
+    /* Sections */
+    .section {
+      padding: 4.5rem 0;
+    }
+
+    .section-alt {
+      background: var(--bg-blush);
+    }
+
+    .section-head {
+      text-align: center;
+      max-width: 650px;
+      margin: 0 auto 2.6rem;
+    }
+
+    .section-head p {
+      color: var(--text-muted);
+    }
+
+    /* Module Cards */
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .module-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .module-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--rose-primary);
+      box-shadow: var(--shadow-card);
+    }
+
+    .module-card.active {
+      border-color: var(--plum-deep);
+      background: linear-gradient(180deg, #FFFFFF 0%, #FDF6F9 100%);
+      box-shadow: 0 12px 30px rgba(58, 28, 58, 0.1);
+    }
+
+    .mod-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--rose-hover);
+      margin-bottom: 0.45rem;
+    }
+
+    .module-card h3 {
+      font-size: 1.32rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .module-card p {
+      font-size: 0.89rem;
+      color: var(--text-muted);
+      margin-bottom: 1.2rem;
+    }
+
+    .mod-link {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--plum-deep);
+    }
+
+    /* Detail Box */
+    .module-detail-box {
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .detail-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--plum-deep);
+      background: var(--champagne-soft);
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+    }
+
+    .detail-top h3 {
+      font-size: 1.75rem;
+      margin: 0.6rem 0 0.5rem;
+    }
+
+    .detail-lead {
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .detail-columns {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .concept-block {
+      background: var(--bg-ivory);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 1.2rem;
+    }
+
+    .concept-block h4 {
+      font-size: 0.98rem;
+      color: var(--plum-deep);
+      margin-bottom: 0.45rem;
+    }
+
+    .concept-block p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .formula-pill {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      background: var(--bg-blush);
+      color: var(--plum-dark);
+      padding: 0.55rem 0.8rem;
+      border-radius: 8px;
+      margin-top: 0.65rem;
+      border-left: 3px solid var(--rose-primary);
+    }
+
+    /* Simulator */
+    .sim-panel {
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .sim-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .control-group label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--plum-deep);
+    }
+
+    .control-group select {
+      padding: 0.65rem 0.9rem;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-soft);
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--plum-dark);
+      background: var(--bg-ivory);
+    }
+
+    .sim-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .sim-status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      background: var(--bg-blush);
+      padding: 0.85rem 1.2rem;
+      border-radius: var(--radius-md);
+      margin-bottom: 1.5rem;
+      font-size: 0.88rem;
+    }
+
+    .status-label {
+      color: var(--text-muted);
+    }
+
+    .mono-badge {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--rose-hover);
+    }
+
+    .tape-wrapper {
+      overflow-x: auto;
+      padding: 1.3rem 0;
+      margin-bottom: 1.2rem;
+    }
+
+    .tape-cells {
+      display: flex;
+      justify-content: center;
+      gap: 0.45rem;
+      min-width: max-content;
+    }
+
+    .tape-cell {
+      width: 52px;
+      height: 58px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-soft);
+      background: var(--bg-ivory);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--plum-dark);
+      position: relative;
+      transition: all 0.25s ease;
+    }
+
+    .tape-cell.head {
+      border-color: var(--rose-primary);
+      background: var(--bg-blush);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 18px rgba(200, 109, 150, 0.22);
+    }
+
+    .tape-cell.head::after {
+      content: "HEAD";
+      position: absolute;
+      bottom: -18px;
+      font-size: 0.62rem;
+      letter-spacing: 0.06em;
+      color: var(--rose-hover);
+      font-weight: 700;
+    }
+
+    .sim-log-box {
+      background: var(--champagne-soft);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      border-left: 4px solid var(--champagne);
+    }
+
+    .log-title {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--plum-deep);
+      margin-bottom: 0.25rem;
+    }
+
+    /* Quiz */
+    .quiz-container {
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      max-width: 820px;
+      margin: 0 auto;
+      box-shadow: var(--shadow-card);
+    }
+
+    .quiz-progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 0.65rem;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .quiz-topic-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      background: var(--bg-blush);
+      color: var(--rose-hover);
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--bg-blush);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 1.6rem;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--rose-primary), var(--plum-deep));
+      transition: width 0.3s ease;
+    }
+
+    .quiz-question {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--plum-dark);
+      margin-bottom: 1.2rem;
+      line-height: 1.5;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .option-btn {
+      text-align: left;
+      padding: 0.95rem 1.15rem;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-soft);
+      background: var(--bg-ivory);
+      font-family: inherit;
+      font-size: 0.93rem;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--rose-primary);
+      background: var(--bg-blush);
+    }
+
+    .option-btn.correct {
+      border-color: #2E7D5B;
+      background: #EDF8F3;
+      color: #1B4D38;
+      font-weight: 600;
+    }
+
+    .option-btn.wrong {
+      border-color: #C2415C;
+      background: #FDF0F3;
+      color: #881D34;
+    }
+
+    .quiz-feedback {
+      padding: 0.95rem 1.15rem;
+      border-radius: var(--radius-md);
+      background: var(--champagne-soft);
+      font-size: 0.89rem;
+      margin-bottom: 1.25rem;
+      color: var(--plum-dark);
+    }
+
+    .quiz-nav {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Diagnostic Results */
+    .result-header {
+      text-align: center;
+      margin-bottom: 1.8rem;
+    }
+
+    .result-header h3 {
+      font-size: 2rem;
+      margin: 0.4rem 0;
+    }
+
+    .diagnostic-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.8rem;
+    }
+
+    .diag-card {
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 1.1rem;
+      background: var(--bg-ivory);
+    }
+
+    .diag-card h4 {
+      font-size: 0.95rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .diag-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      margin-top: 0.45rem;
+    }
+
+    .diag-strong { background: #EDF8F3; color: #1B4D38; }
+    .diag-review { background: #FDF0F3; color: #881D34; }
+
+    .result-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.85rem;
+    }
+
+    /* Footer */
+    .footer {
+      padding: 2.2rem 0;
+      border-top: 1px solid var(--border-soft);
+      background: var(--bg-ivory);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    /* Reveal Animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 880px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+      .roadmap-list {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .roadmap-list li:not(:last-child)::after {
+        display: none;
+      }
+      .nav-links {
+        gap: 1rem;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .roadmap-list {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar Frosted Glass dengan Logo Web -->
+  <header class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <div class="brand-logo-wrap" id="brandLogoWrap">
+          <img id="brandLogoImg" class="hidden" alt="Logo NURUL AZISA" />
+          <span id="brandMonogram" class="brand-monogram">NA</span>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">NURUL AZISA</span>
+          <span class="brand-sub">NIM D121251059</span>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a href="#materi">Materi</a>
+        <a href="#simulasi">Simulasi Transisi</a>
+        <a href="#evaluasi">Cek Pemahaman</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-content reveal">
+          <span class="eyebrow">BAHASA FORMAL &amp; OTOMATA &middot; MODUL INTERAKTIF</span>
+          <h1>Pahami Otomata &amp; Kompleksitas Tanpa Pusing Rumus Kosong</h1>
+          <p class="hero-desc">
+            Tiap modul menyusun alur cepat: pahami logika utamanya, coba simulasi transisinya, kerjakan cek pemahaman, lalu lihat langsung topik mana yang masih perlu diulang.
+          </p>
+          <div class="hero-actions">
+            <a href="#materi" class="btn btn-primary">Mulai Belajar</a>
+            <a href="#evaluasi" class="btn btn-secondary">Cek Pemahaman</a>
+          </div>
+        </div>
+
+        <!-- Space Video YouTube di Sebelah Beranda / Hero -->
+        <div class="hero-side reveal">
+          <div class="yt-preview-card" id="ytPreviewCard">
+            <div class="yt-meta-top">
+              <span class="yt-badge">VIDEO PENGANTAR YOUTUBE</span>
+              <span class="yt-id-hint" id="ytVideoLabel">Space Video</span>
+            </div>
+
+            <div class="yt-stage" id="ytStage">
+              <!-- Tampilan sementara jika link belum diisi di dalam kode -->
+              <div class="yt-poster" id="ytPoster">
+                <div class="yt-play-btn" aria-hidden="true">&#9654;</div>
+                <strong class="yt-poster-title">Video Pengantar Materi</strong>
+                <span class="yt-poster-sub">Space video YouTube siap ditayangkan</span>
+              </div>
+              <!-- Slot iframe YouTube otomatis aktif saat link diisi di dalam kode -->
+              <div class="yt-player-slot hidden" id="ytPlayerSlot"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alur 4 Modul Inti Horizontal di Bawah Hero Grid -->
+      <div class="container">
+        <div class="hero-card reveal">
+          <div class="card-header-mini">
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            <span class="mini-title">Alur 4 Modul Inti &middot; Klik untuk Langsung Membuka Materi</span>
+          </div>
+          <ul class="roadmap-list">
+            <li data-jump-module="0" role="button" tabindex="0">
+              <div class="roadmap-step-top">
+                <span class="step-badge">00</span>
+                <span class="step-jump-hint">Modul 0 &nearr;</span>
+              </div>
+              <div>
+                <strong>Context-Sensitive Grammar &amp; LBA</strong>
+                <small>Aturan peka konteks &amp; batas memori seukuran input</small>
+              </div>
+            </li>
+            <li data-jump-module="1" role="button" tabindex="0">
+              <div class="roadmap-step-top">
+                <span class="step-badge">01</span>
+                <span class="step-jump-hint">Modul 1 &nearr;</span>
+              </div>
+              <div>
+                <strong>Unrestricted Grammar (Tipe-0)</strong>
+                <small>Produksi bebas &amp; penyusutan simbol (&epsilon;)</small>
+              </div>
+            </li>
+            <li data-jump-module="2" role="button" tabindex="0">
+              <div class="roadmap-step-top">
+                <span class="step-badge">02</span>
+                <span class="step-jump-hint">Modul 2 &nearr;</span>
+              </div>
+              <div>
+                <strong>Mesin Turing &amp; Decidability</strong>
+                <small>Pita tak terbatas, halting, &amp; Turing Test</small>
+              </div>
+            </li>
+            <li data-jump-module="3" role="button" tabindex="0">
+              <div class="roadmap-step-top">
+                <span class="step-badge">03</span>
+                <span class="step-jump-hint">Modul 3 &nearr;</span>
+              </div>
+              <div>
+                <strong>Kompleksitas: P, NP, NP-Hard &amp; NP-Complete</strong>
+                <small>Efisiensi waktu, verifikasi, &amp; reduksi polinomial</small>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Materi Section -->
+    <section id="materi" class="section section-alt">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">KURIKULUM TERSTRUKTUR</span>
+          <h2>4 Modul Bahasa Formal &amp; Kompleksitas</h2>
+          <p>Pilih modul di bawah untuk membaca inti konsep, aturan formal, serta contoh konkretnya.</p>
+        </div>
+
+        <div class="module-grid" id="moduleGrid"></div>
+
+        <!-- Detail Panel Modul Aktif -->
+        <div class="module-detail-box reveal" id="moduleDetailBox">
+          <div class="detail-top">
+            <span class="detail-tag" id="detailTag">MODUL 0</span>
+            <h3 id="detailTitle">Context-Sensitive Grammar &amp; LBA</h3>
+            <p class="detail-lead" id="detailLead"></p>
+          </div>
+          <div class="detail-columns" id="detailColumns"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Simulasi Transisi Section -->
+    <section id="simulasi" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">LABORATORIUM INTERAKTIF</span>
+          <h2>Simulasi Transisi Langkah demi Langkah</h2>
+          <p>Pilih contoh input, jalankan per langkah atau otomatis, dan amati perubahan state serta alur prosesnya secara langsung.</p>
+        </div>
+
+        <div class="sim-panel reveal">
+          <div class="sim-controls">
+            <div class="control-group">
+              <label for="simPreset">Pilih Skenario Mesin:</label>
+              <select id="simPreset">
+                <option value="lba">LBA &mdash; Pengenalan Bahasa a&#8319;b&#8319;c&#8319; (Input: aabbcc)</option>
+                <option value="tm">Mesin Turing &mdash; Penambahan Biner +1 (Input: 1011)</option>
+                <option value="type0">Unrestricted Grammar &mdash; Penyusutan Simbol (S &rarr; aSBc &rarr; &epsilon;)</option>
+              </select>
+            </div>
+            <div class="sim-buttons">
+              <button class="btn btn-secondary btn-sm" id="btnStep">1 Langkah</button>
+              <button class="btn btn-primary btn-sm" id="btnAuto">Jalankan Otomatis</button>
+              <button class="btn btn-ghost btn-sm" id="btnReset">Reset</button>
+            </div>
+          </div>
+
+          <div class="sim-status-bar">
+            <div><span class="status-label">State Aktif:</span> <strong id="simState" class="mono-badge">q0</strong></div>
+            <div><span class="status-label">Langkah:</span> <strong id="simStepCount">0</strong></div>
+            <div><span class="status-label">Status:</span> <strong id="simVerdict">Siap dijalankan</strong></div>
+          </div>
+
+          <div class="tape-wrapper">
+            <div class="tape-cells" id="tapeCells"></div>
+          </div>
+
+          <div class="sim-log-box">
+            <span class="log-title">Penjelasan Transisi Saat Ini:</span>
+            <p id="simExplanation">Klik "1 Langkah" atau "Jalankan Otomatis" untuk mengamati cara head membaca dan mengubah simbol.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cek Pemahaman Section -->
+    <section id="evaluasi" class="section section-alt">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">EVALUASI DIAGNOSTIK</span>
+          <h2>Cek Pemahaman</h2>
+          <p>Uji penguasaan seluruh modul sekaligus. Di akhir sesi, sistem akan memetakan skor per topik agar kamu tahu bagian mana yang sudah kuat dan mana yang perlu diulang.</p>
+        </div>
+
+        <div class="quiz-container reveal" id="quizContainer">
+          <div class="quiz-progress-header">
+            <span id="quizCounter">Soal 1 dari 20</span>
+            <span class="quiz-topic-pill" id="quizTopic">Modul 0 &middot; CSG &amp; LBA</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="quizProgressFill" style="width: 5%"></div>
+          </div>
+
+          <div id="quizBody">
+            <h3 class="quiz-question" id="quizQuestion">Memuat soal...</h3>
+            <div class="quiz-options" id="quizOptions"></div>
+            <div class="quiz-feedback hidden" id="quizFeedback"></div>
+            <div class="quiz-nav">
+              <button class="btn btn-primary" id="btnNextQuestion" disabled>Soal Berikutnya</button>
+            </div>
+          </div>
+
+          <div id="quizResult" class="hidden">
+            <div class="result-header">
+              <span class="eyebrow">HASIL PEMETAAN PEMAHAMAN</span>
+              <h3 id="resultScoreTitle">Skor Akhir: 0 / 20</h3>
+              <p id="resultSummaryText"></p>
+            </div>
+            <div class="diagnostic-grid" id="diagnosticGrid"></div>
+            <div class="result-actions">
+              <button class="btn btn-primary" id="btnRetryWrong">Ulangi Soal yang Salah</button>
+              <button class="btn btn-secondary" id="btnRestartAll">Ulangi Semua dari Awal</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p><strong>NURUL AZISA</strong> &middot; NIM D121251059</p>
+      <p class="footer-note">Media Pembelajaran Bahasa Formal, Otomata, &amp; Kompleksitas Komputasi</p>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // PENGATURAN LOGO WEB & LINK VIDEO YOUTUBE (ISI LANGSUNG DI DALAM KODE)
+    // =========================================================================
+    // 1. Masukkan nama file logo (misal: "assets/logo.png") atau URL foto logo kamu:
+    const WEB_LOGO_URL = "";
+
+    // 2. Masukkan link video YouTube kamu (misal: "https://youtu.be/abc123XYZ00"):
+    const YOUTUBE_VIDEO_URL = "https://youtu.be/8RG4628urpQ";
+    // =========================================================================
+
+    const MODULES_DATA = [
+      {
+        id: 0,
+        tag: "MODUL 0",
+        title: "Context-Sensitive Grammar & LBA",
+        shortDesc: "Pahami aturan produksi bertipe konteks (αAβ → αγβ) dan bagaimana Linear Bounded Automaton membatasi kerja memori hanya sepanjang ukuran input.",
+        lead: "Context-Sensitive Grammar (CSG / Tipe-1) memperluas Context-Free Grammar dengan mengizinkan simbol non-terminal diubah hanya jika berada di dalam konteks simbol tetangga tertentu.",
+        blocks: [
+          {
+            heading: "Aturan Produksi Peka Konteks",
+            body: "Setiap produksi berbentuk αAβ → αγβ dengan syarat panjang ruas kanan tidak boleh lebih pendek dari ruas kiri (|αAβ| ≤ |αγβ|). Aturan ini mencegah penyusutan string secara sembarangan.",
+            formula: "αAβ → αγβ, dengan |γ| ≥ 1 (non-contracting)"
+          },
+          {
+            heading: "Linear Bounded Automaton (LBA)",
+            body: "Model mesin pengenal CSG adalah LBA—Mesin Turing non-deterministik yang pitanya dibatasi secara linear oleh panjang string input awal (biasanya ditandai simbol batas kiri ₵ dan kanan $).",
+            formula: "Ruang Pita LBA ≤ k · |w| (terbatas pada sel input)"
+          },
+          {
+            heading: "Contoh Bahasa Klasik",
+            body: "Bahasa L = { aⁿbⁿcⁿ | n ≥ 1 } tidak dapat dikenali oleh Pushdown Automaton (CFG), tetapi dapat diproses oleh CSG dan LBA karena head dapat bolak-balik menandai ketiga kelompok simbol.",
+            formula: "L = { abc, aabbcc, aaabbbccc, ... } ∈ CSL"
+          }
+        ]
+      },
+      {
+        id: 1,
+        tag: "MODUL 1",
+        title: "Unrestricted Grammar (Tipe-0)",
+        shortDesc: "Lihat apa yang terjadi saat batasan panjang dihapus: simbol boleh menyusut, dihapus (ε), atau digeser bebas hingga setara penuh dengan komputasi umum.",
+        lead: "Unrestricted Grammar (Tipe-0 dalam Hierarki Chomsky) menghapus seluruh batasan struktur produksi, menjadikannya tata bahasa paling ekspresif yang setara dengan Mesin Turing.",
+        blocks: [
+          {
+            heading: "Kebebasan Penuh Aturan Produksi",
+            body: "Aturan produksi berbentuk α → β di mana α dan β adalah untai gabungan terminal dan non-terminal (dengan α memuat minimal satu non-terminal). Panjang β boleh lebih pendek dari α, bahkan menjadi string kosong (ε).",
+            formula: "α → β, dengan α ∈ (V ∪ Σ)⁺ dan |β| ≥ 0"
+          },
+          {
+            heading: "Dampak Penghapusan & Penyusutan",
+            body: "Karena simbol dapat dihapus (contracting rules), derivasi suatu string tidak lagi menjamin panjang perantara yang terikat. Akibatnya, proses pengecekan keanggotaan string belum tentu berhenti (undecidable secara umum).",
+            formula: "Kelas Bahasa: Recursively Enumerable (RE)"
+          },
+          {
+            heading: "Ekivalensi dengan Mesin Turing",
+            body: "Setiap bahasa yang dibangkitkan oleh Unrestricted Grammar dapat dikenali oleh Mesin Turing, dan sebaliknya setiap Mesin Turing dapat disimulasikan oleh aturan produksi Tipe-0.",
+            formula: "L(G_Tipe0) = L(Mesin Turing)"
+          }
+        ]
+      },
+      {
+        id: 2,
+        tag: "MODUL 2",
+        title: "Mesin Turing, Decidability & Turing Test",
+        shortDesc: "Telusuri cara head membaca, menulis, dan menggeser pita tak terbatas, perbedaan bahasa decidable vs recognizable, hingga konsep Turing Test.",
+        lead: "Mesin Turing (Alan Turing, 1936) adalah fondasi matematis komputer modern: sederhana secara struktur, tetapi mampu memodelkan algoritma apa pun yang dapat dihitung.",
+        blocks: [
+          {
+            heading: "7-Tuple Formal & Operasi Pita",
+            body: "Didefinisikan sebagai M = (Q, Σ, Γ, δ, q₀, q_accept, q_reject). Pada tiap langkah, fungsi transisi δ membaca simbol di bawah head, menulis simbol baru, berpindah state, dan menggeser head ke Kiri (L) atau Kanan (R).",
+            formula: "δ : Q × Γ → Q × Γ × {L, R}"
+          },
+          {
+            heading: "Decidable vs Turing-Recognizable",
+            body: "Bahasa disebut Decidable jika ada Mesin Turing yang selalu berhenti (halt) pada semua input (menerima atau menolak). Bahasa disebut Recognizable jika mesin berhenti menerima untuk w ∈ L, tetapi bisa berputar selamanya jika w ∉ L.",
+            formula: "Decidable (Recursive) ⊂ Turing-Recognizable (RE)"
+          },
+          {
+            heading: "Halting Problem & Turing Test",
+            body: "Halting Problem membuktikan tidak ada algoritma umum yang dapat memastikan apakah sembarang program akan berhenti. Sementara itu, Turing Test (1950) menguji kecerdasan mesin melalui percakapan teks tak terbedakan dari manusia.",
+            formula: "HALT_TM = { ⟨M, w⟩ | M berhenti pada w } adalah Undecidable"
+          }
+        ]
+      },
+      {
+        id: 3,
+        tag: "MODUL 3",
+        title: "Kompleksitas: P, NP, NP-Hard & NP-Complete",
+        shortDesc: "Bedakan masalah yang cepat diselesaikan (P) dengan yang cepat diverifikasi (NP), serta pahami konsep reduksi polinomial pada NP-Hard dan NP-Complete.",
+        lead: "Teori kompleksitas waktu mengelompokkan masalah komputasi berdasarkan seberapa efisien algoritma menyelesaikannya seiring membesarnya ukuran input n.",
+        blocks: [
+          {
+            heading: "Kelas P dan Kelas NP",
+            body: "Kelas P berisi masalah keputusan yang dapat diselesaikan dalam waktu polinomial O(nᵏ) oleh Mesin Turing deterministik. Kelas NP berisi masalah yang solusi kandidatnya (sertifikat) dapat diverifikasi dalam waktu polinomial.",
+            formula: "P ⊆ NP (Setiap masalah di P otomatis berada di NP)"
+          },
+          {
+            heading: "Reduksi Polinomial (≤_p)",
+            body: "Masalah A direduksi ke B (A ≤_p B) jika setiap instans A dapat diubah menjadi instans B dalam waktu polinomial. Artinya, B minimal sama sulitnya dengan A.",
+            formula: "Jika A ≤_p B dan B ∈ P, maka A ∈ P"
+          },
+          {
+            heading: "NP-Hard & NP-Complete",
+            body: "Masalah X adalah NP-Hard jika semua masalah di NP dapat direduksi ke X. Jika X juga merupakan anggota NP, maka X disebut NP-Complete (masalah tersulit di dalam NP, seperti SAT, 3-SAT, dan TSP versi keputusan).",
+            formula: "NP-Complete = NP ∩ NP-Hard"
+          }
+        ]
+      }
+    ];
+
+    const SIMULATOR_PRESETS = {
+      lba: {
+        name: "LBA — Pengenalan aⁿbⁿcⁿ",
+        steps: [
+          { tape: ["₵", "a", "a", "b", "b", "c", "c", "$"], head: 1, state: "q0", verdict: "Berjalan", note: "Head mulai di simbol 'a' pertama setelah penanda batas kiri ₵." },
+          { tape: ["₵", "X", "a", "b", "b", "c", "c", "$"], head: 3, state: "q1", verdict: "Berjalan", note: "Tandai 'a' menjadi 'X', lewati 'a' tersisa, lalu berhenti di 'b' pertama." },
+          { tape: ["₵", "X", "a", "Y", "b", "c", "c", "$"], head: 5, state: "q2", verdict: "Berjalan", note: "Tandai 'b' menjadi 'Y', lewati 'b' tersisa, lalu cari 'c' pertama." },
+          { tape: ["₵", "X", "a", "Y", "b", "Z", "c", "$"], head: 2, state: "q3", verdict: "Berjalan", note: "Tandai 'c' menjadi 'Z', lalu geser head kembali ke kiri mencari 'a' berikutnya." },
+          { tape: ["₵", "X", "X", "Y", "Y", "Z", "Z", "$"], head: 7, state: "q_accept", verdict: "Diterima (ACCEPT)", note: "Seluruh pasangan a, b, c habis ditandai tepat di dalam batas ₵...$ tanpa melewati memori input." }
+        ]
+      },
+      tm: {
+        name: "Mesin Turing — Penambahan Biner +1",
+        steps: [
+          { tape: ["_", "1", "0", "1", "1", "_"], head: 4, state: "q_scan", verdict: "Berjalan", note: "Head bergerak ke bit paling kanan (LSB) dari bilangan biner 1011 (desimal 11)." },
+          { tape: ["_", "1", "0", "1", "0", "_"], head: 3, state: "q_carry", verdict: "Berjalan", note: "Membaca '1': ubah menjadi '0' dan bawa carry ke kiri." },
+          { tape: ["_", "1", "0", "0", "0", "_"], head: 2, state: "q_carry", verdict: "Berjalan", note: "Membaca '1' lagi: ubah menjadi '0' dan lanjutkan carry ke kiri." },
+          { tape: ["_", "1", "1", "0", "0", "_"], head: 2, state: "q_halt", verdict: "Diterima (1100₂ = 12)", note: "Membaca '0': tulis '1', carry selesai, mesin berhenti di hasil 1100." }
+        ]
+      },
+      type0: {
+        name: "Unrestricted Grammar — Penyusutan Simbol",
+        steps: [
+          { tape: ["S"], head: 0, state: "deriv-0", verdict: "Derivasi", note: "Mulai dari simbol awal S." },
+          { tape: ["a", "S", "B", "c"], head: 1, state: "deriv-1", verdict: "Derivasi", note: "Terapkan produksi S → aSBc." },
+          { tape: ["a", "ε", "B", "c"], head: 1, state: "deriv-2", verdict: "Menyusut", note: "Aturan Tipe-0 mengizinkan S → ε sehingga panjang string menyusut." },
+          { tape: ["a", "b", "c"], head: 1, state: "terminal", verdict: "Selesai (abc)", note: "Non-terminal B diubah menjadi terminal 'b' setelah konteks terpenuhi." }
+        ]
+      }
+    };
+
+    const QUIZ_QUESTIONS = [
+      // Modul 0 (5 soal)
+      {
+        module: 0,
+        topic: "Modul 0 · CSG & LBA",
+        q: "Syarat utama aturan produksi αAβ → αγβ pada Context-Sensitive Grammar (Tipe-1) adalah...",
+        options: [
+          "Panjang ruas kanan minimal sama dengan panjang ruas kiri (|γ| ≥ 1)",
+          "Ruas kiri hanya boleh berisi satu simbol terminal",
+          "Ruas kanan wajib menghasilkan string kosong (ε)",
+          "Tidak boleh ada simbol di kiri atau kanan A"
+        ],
+        answer: 0,
+        explain: "CSG bersifat non-contracting: |αAβ| ≤ |αγβ|, sehingga γ tidak boleh kosong (kecuali S → ε jika S tidak muncul di ruas kanan)."
+      },
+      {
+        module: 0,
+        topic: "Modul 0 · CSG & LBA",
+        q: "Mengapa Linear Bounded Automaton (LBA) disebut 'linear bounded'?",
+        options: [
+          "Karena hanya memiliki satu state penerima",
+          "Karena ukuran pita kerjanya dibatasi fungsi linear dari panjang input awal",
+          "Karena head hanya boleh bergerak ke kanan secara linear",
+          "Karena tidak boleh menggunakan simbol non-terminal"
+        ],
+        answer: 1,
+        explain: "Memori pita pada LBA tidak tak terbatas seperti Mesin Turing standar, melainkan dibatasi sebanding dengan panjang string input."
+      },
+      {
+        module: 0,
+        topic: "Modul 0 · CSG & LBA",
+        q: "Manakah bahasa berikut yang termasuk Context-Sensitive Language tetapi BUKAN Context-Free Language?",
+        options: [
+          "L = { aⁿbⁿ | n ≥ 1 }",
+          "L = { aⁿbⁿcⁿ | n ≥ 1 }",
+          "L = { (ab)ⁿ | n ≥ 0 }",
+          "L = { w wᴿ | w ∈ {a,b}* }"
+        ],
+        answer: 1,
+        explain: "aⁿbⁿcⁿ membutuhkan pencocokan tiga jumlah simbol sekaligus, yang melampaui kapasitas satu stack pada PDA (CFG)."
+      },
+      {
+        module: 0,
+        topic: "Modul 0 · CSG & LBA",
+        q: "Dalam Hierarki Chomsky, kelas Context-Sensitive Grammar berada tepat di antara...",
+        options: [
+          "Regular Grammar dan Context-Free Grammar",
+          "Context-Free Grammar dan Unrestricted Grammar",
+          "Finite Automaton dan Regular Expression",
+          "Kelas P dan Kelas NP"
+        ],
+        answer: 1,
+        explain: "Urutan Hierarki Chomsky dari yang paling ketat ke bebas: Tipe-3 (Regular) ⊂ Tipe-2 (CFG) ⊂ Tipe-1 (CSG) ⊂ Tipe-0 (Unrestricted)."
+      },
+      {
+        module: 0,
+        topic: "Modul 0 · CSG & LBA",
+        q: "Apakah masalah keanggotaan (membership problem) untuk Context-Sensitive Grammar bersifat decidable?",
+        options: [
+          "Ya, karena ruang konfigurasi LBA pada input panjang n jumlahnya berhingga",
+          "Tidak, karena pita LBA tak terbatas",
+          "Tidak, karena CSG mengizinkan penghapusan simbol bebas",
+          "Ya, tetapi hanya untuk input panjang ganjil"
+        ],
+        answer: 0,
+        explain: "Dengan pita terbatas sepanjang n dan jumlah state/simbol berhingga, total konfigurasi LBA terbatas sehingga loop tak berujung bisa dideteksi."
+      },
+
+      // Modul 1 (5 soal)
+      {
+        module: 1,
+        topic: "Modul 1 · Unrestricted Grammar",
+        q: "Perbedaan paling mendasar antara Unrestricted Grammar (Tipe-0) dan Context-Sensitive Grammar (Tipe-1) adalah...",
+        options: [
+          "Tipe-0 tidak memiliki simbol awal",
+          "Tipe-0 mengizinkan aturan penyusutan panjang string termasuk produksi menuju ε",
+          "Tipe-0 hanya berlaku untuk alfabet biner",
+          "Tipe-0 tidak memakai variabel non-terminal"
+        ],
+        answer: 1,
+        explain: "Tipe-0 membebaskan syarat |α| ≤ |β|, sehingga bagian untai dapat dihapus atau menyusut selama derivasi."
+      },
+      {
+        module: 1,
+        topic: "Modul 1 · Unrestricted Grammar",
+        q: "Kelas bahasa yang dibangkitkan oleh Unrestricted Grammar disebut...",
+        options: [
+          "Regular Languages",
+          "Context-Free Languages",
+          "Recursively Enumerable Languages (RE)",
+          "Deterministic Context-Free Languages"
+        ],
+        answer: 2,
+        explain: "Bahasa Tipe-0 tepat sama dengan kelas Recursively Enumerable (Turing-Recognizable)."
+      },
+      {
+        module: 1,
+        topic: "Modul 1 · Unrestricted Grammar",
+        q: "Pada aturan produksi α → β dalam Unrestricted Grammar, syarat yang tetap wajib dipenuhi pada α adalah...",
+        options: [
+          "α harus terdiri dari tepat satu huruf kapital",
+          "α tidak boleh kosong dan harus memuat minimal satu simbol non-terminal",
+          "α hanya boleh berisi simbol terminal",
+          "Panjang α harus lebih kecil dari β"
+        ],
+        answer: 1,
+        explain: "Ruas kiri α tidak boleh string kosong (ε) dan wajib mengandung setidaknya satu variabel non-terminal agar derivasi bermakna."
+      },
+      {
+        module: 1,
+        topic: "Modul 1 · Unrestricted Grammar",
+        q: "Mengapa mesin pengenal untuk bahasa Tipe-0 membutuhkan pita kerja yang tidak dibatasi panjang input?",
+        options: [
+          "Karena derivasi Tipe-0 dapat memanjang jauh melebihi output akhir sebelum akhirnya menyusut",
+          "Karena simbol terminal tidak bisa dibaca dua kali",
+          "Karena tidak ada state penolak",
+          "Karena alfabet input selalu tak berhingga"
+        ],
+        answer: 0,
+        explain: "Karena aturan penyusutan diperbolehkan, untai perantara bisa tumbuh sangat panjang sebelum dipangkas menjadi string terminal."
+      },
+      {
+        module: 1,
+        topic: "Modul 1 · Unrestricted Grammar",
+        q: "Model komputasi yang memiliki daya ekspresi setara penuh dengan Unrestricted Grammar adalah...",
+        options: [
+          "Deterministic Finite Automaton (DFA)",
+          "Pushdown Automaton (PDA)",
+          "Mesin Turing",
+          "Mealy Machine"
+        ],
+        answer: 2,
+        explain: "Setiap Unrestricted Grammar dapat disimulasikan oleh Mesin Turing, dan sebaliknya."
+      },
+
+      // Modul 2 (5 soal)
+      {
+        module: 2,
+        topic: "Modul 2 · Mesin Turing",
+        q: "Komponen fungsi transisi δ pada Mesin Turing deterministik standar memetakan (State, Simbol Pita) ke...",
+        options: [
+          "(State baru, Simbol tulis, Arah geser L atau R)",
+          "(State baru, Push ke stack)",
+          "(Hanya State baru tanpa menulis pita)",
+          "(Output biner, Reset pita)"
+        ],
+        answer: 0,
+        explain: "δ : Q × Γ → Q × Γ × {L, R} menentukan state berikutnya, simbol yang ditulis ke sel pita, dan arah pergeseran head."
+      },
+      {
+        module: 2,
+        topic: "Modul 2 · Mesin Turing",
+        q: "Suatu bahasa L disebut Turing-Decidable apabila...",
+        options: [
+          "Ada Mesin Turing yang selalu berhenti (halt) dan memberi jawaban terima/tolak untuk setiap input",
+          "Mesin hanya berhenti jika input diterima, dan boleh loop jika input ditolak",
+          "Dapat dikenali tanpa memodifikasi isi pita",
+          "Hanya memiliki jumlah string berhingga"
+        ],
+        answer: 0,
+        explain: "Decider wajib menjamin terminasi (halting) di semua kemungkinan input."
+      },
+      {
+        module: 2,
+        topic: "Modul 2 · Mesin Turing",
+        q: "Apa inti kesimpulan dari Halting Problem yang dibuktikan oleh Alan Turing?",
+        options: [
+          "Semua program komputer pasti berhenti dalam waktu polinomial",
+          "Tidak mungkin membuat satu algoritma umum yang dapat memutuskan apakah sembarang program akan berhenti atau loop selamanya",
+          "Mesin Turing tidak bisa menyimulasikan komputer modern",
+          "Setiap bahasa RE juga bersifat decidable"
+        ],
+        answer: 1,
+        explain: "Halting Problem adalah contoh klasik masalah yang Turing-recognizable namun undecidable."
+      },
+      {
+        module: 2,
+        topic: "Modul 2 · Mesin Turing",
+        q: "Dalam Turing Test (Imitation Game), sebuah mesin dianggap lolos uji apabila...",
+        options: [
+          "Mampu menghitung bilangan prima lebih cepat dari manusia",
+          "Interogator manusia tidak dapat membedakan jawaban teks mesin dari jawaban manusia secara konsisten",
+          "Mesin lulus uji verifikasi sirkuit logika",
+          "Mesin memiliki memori tak terbatas"
+        ],
+        answer: 1,
+        explain: "Turing Test menilai kemampuan perilaku cerdas berbasis percakapan bahasa alami tanpa melihat wujud fisik."
+      },
+      {
+        module: 2,
+        topic: "Modul 2 · Mesin Turing",
+        q: "Menurut Church-Turing Thesis, fungsi apa pun yang dapat dihitung secara efektif oleh algoritma manusia...",
+        options: [
+          "Hanya dapat dijalankan pada komputer kuantum",
+          "Dapat dikomputasi oleh sebuah Mesin Turing",
+          "Pasti selesai dalam waktu O(n)",
+          "Selalu termasuk kelas bahasa reguler"
+        ],
+        answer: 1,
+        explain: "Church-Turing Thesis menyamakan gagasan intuitif 'algoritma efektif' dengan komputabilitas Mesin Turing."
+      },
+
+      // Modul 3 (5 soal)
+      {
+        module: 3,
+        topic: "Modul 3 · Kompleksitas P & NP",
+        q: "Definisi paling tepat untuk kelas kompleksitas NP adalah...",
+        options: [
+          "Masalah yang tidak dapat diselesaikan oleh komputer (Non-Polynomial)",
+          "Masalah keputusan yang solusi kandidatnya dapat diverifikasi dalam waktu polinomial",
+          "Masalah yang hanya butuh waktu konstan O(1)",
+          "Masalah yang pasti tidak memiliki solusi"
+        ],
+        answer: 1,
+        explain: "NP adalah singkatan dari Nondeterministic Polynomial time—setara dengan kemampuan verifikasi sertifikat solusi dalam waktu polinomial."
+      },
+      {
+        module: 3,
+        topic: "Modul 3 · Kompleksitas P & NP",
+        q: "Hubungan himpunan antara kelas P dan NP yang telah terbukti secara matematis saat ini adalah...",
+        options: [
+          "P ⊆ NP",
+          "NP ⊂ P",
+          "P ∩ NP = ∅",
+          "P = NP sudah terbukti sepenuhnya"
+        ],
+        answer: 0,
+        explain: "Setiap masalah yang bisa diselesaikan dalam waktu polinomial (P) otomatis bisa diverifikasi dalam waktu polinomial (NP), sehingga P ⊆ NP."
+      },
+      {
+        module: 3,
+        topic: "Modul 3 · Kompleksitas P & NP",
+        q: "Sebuah masalah keputusan X dikategorikan sebagai NP-Complete jika memenuhi dua syarat berikut:",
+        options: [
+          "X ∈ P dan X ∈ Regular",
+          "X ∈ NP dan X bersifat NP-Hard",
+          "X undecidable dan membutuhkan ruang eksponensial",
+          "X tidak bisa direduksi ke masalah lain"
+        ],
+        answer: 1,
+        explain: "NP-Complete adalah irisan dari kelas NP dan NP-Hard: berada di dalam NP sekaligus minimal sama sulitnya dengan semua masalah di NP."
+      },
+      {
+        module: 3,
+        topic: "Modul 3 · Kompleksitas P & NP",
+        q: "Jika ditemukan satu algoritma waktu polinomial untuk menyelesaikan salah satu masalah NP-Complete (misalnya 3-SAT), maka konsekuensinya adalah...",
+        options: [
+          "Hanya masalah 3-SAT yang menjadi cepat, sisanya tetap lambat",
+          "Seluruh masalah di kelas NP dapat diselesaikan dalam waktu polinomial (P = NP)",
+          "Halting Problem menjadi decidable",
+          "Kelas P menjadi kosong"
+        ],
+        answer: 1,
+        explain: "Karena semua masalah NP dapat direduksi secara polinomial ke masalah NP-Complete, satu solusi polinomial untuknya akan meruntuhkan seluruh NP ke dalam P."
+      },
+      {
+        module: 3,
+        topic: "Modul 3 · Kompleksitas P & NP",
+        q: "Apa perbedaan utama antara masalah NP-Hard dan NP-Complete?",
+        options: [
+          "Masalah NP-Hard tidak wajib berada di dalam kelas NP (bahkan bisa undecidable), sedangkan NP-Complete wajib anggota NP",
+          "NP-Hard selalu lebih mudah daripada masalah di kelas P",
+          "NP-Complete hanya berlaku untuk masalah optimasi, bukan keputusan",
+          "Tidak ada perbedaan sama sekali"
+        ],
+        answer: 0,
+        explain: "Contohnya Halting Problem termasuk NP-Hard karena setiap masalah NP bisa direduksi ke sana, tetapi ia bukan NP-Complete karena tidak berada di NP."
+      }
+    ];
+
+    // =========================================================================
+    // LOGIKA APLIKASI INTERAKTIF
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      // A. Terapkan Logo Web & Favicon jika WEB_LOGO_URL diisi
+      const brandLogoImg = document.getElementById("brandLogoImg");
+      const brandMonogram = document.getElementById("brandMonogram");
+      const dynamicFavicon = document.getElementById("dynamicFavicon");
+
+      if (WEB_LOGO_URL && WEB_LOGO_URL.trim() !== "") {
+        const cleanLogoUrl = WEB_LOGO_URL.trim();
+        brandLogoImg.src = cleanLogoUrl;
+        brandLogoImg.classList.remove("hidden");
+        brandMonogram.classList.add("hidden");
+        if (dynamicFavicon) {
+          dynamicFavicon.href = cleanLogoUrl;
+        }
+        brandLogoImg.addEventListener("error", () => {
+          brandLogoImg.classList.add("hidden");
+          brandMonogram.classList.remove("hidden");
+        });
+      }
+
+      // B. Terapkan Video YouTube di Space Hero jika YOUTUBE_VIDEO_URL diisi
+      const ytPoster = document.getElementById("ytPoster");
+      const ytPlayerSlot = document.getElementById("ytPlayerSlot");
+      const ytVideoLabel = document.getElementById("ytVideoLabel");
+
+      function extractYouTubeId(rawInput) {
+        const val = (rawInput || "").trim();
+        if (!val) return "";
+        const regExp = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+        const match = val.match(regExp);
+        if (match && match[1]) return match[1];
+        if (/^[a-zA-Z0-9_-]{11}$/.test(val)) return val;
+        return "";
+      }
+
+      const videoId = extractYouTubeId(YOUTUBE_VIDEO_URL);
+      if (videoId) {
+        ytVideoLabel.textContent = "Siap Diputar";
+        ytPoster.classList.add("hidden");
+        ytPlayerSlot.classList.remove("hidden");
+        ytPlayerSlot.innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(videoId)}?rel=0" title="Video Pengantar YouTube" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+      }
+
+      // 1. Navbar scroll & Reveal animation
+      const navbar = document.getElementById("navbar");
+      window.addEventListener("scroll", () => {
+        navbar.classList.toggle("scrolled", window.scrollY > 20);
+      });
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("visible");
+            }
+          });
+        },
+        { threshold: 0.1 }
+      );
+      document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+
+      // 2. Render Module Cards & Detail Panel
+      const moduleGrid = document.getElementById("moduleGrid");
+      const detailTag = document.getElementById("detailTag");
+      const detailTitle = document.getElementById("detailTitle");
+      const detailLead = document.getElementById("detailLead");
+      const detailColumns = document.getElementById("detailColumns");
+
+      function selectModule(modId) {
+        const mod = MODULES_DATA.find((m) => m.id === modId) || MODULES_DATA[0];
+        document.querySelectorAll(".module-card").forEach((card) => {
+          card.classList.toggle("active", Number(card.dataset.id) === mod.id);
+        });
+
+        detailTag.textContent = mod.tag;
+        detailTitle.textContent = mod.title;
+        detailLead.textContent = mod.lead;
+        detailColumns.innerHTML = mod.blocks
+          .map(
+            (b) => `
+            <div class="concept-block">
+              <h4>${b.heading}</h4>
+              <p>${b.body}</p>
+              <code class="formula-pill">${b.formula}</code>
+            </div>
+          `
+          )
+          .join("");
+      }
+
+      MODULES_DATA.forEach((mod) => {
+        const card = document.createElement("div");
+        card.className = "module-card reveal";
+        card.dataset.id = mod.id;
+        card.innerHTML = `
+          <div>
+            <div class="mod-num">${mod.tag}</div>
+            <h3>${mod.title}</h3>
+            <p>${mod.shortDesc}</p>
+          </div>
+          <span class="mod-link">Buka ${mod.tag} &rarr;</span>
+        `;
+        card.addEventListener("click", () => selectModule(mod.id));
+        moduleGrid.appendChild(card);
+        observer.observe(card);
+      });
+
+      document.querySelectorAll("[data-jump-module]").forEach((stepEl) => {
+        const jumpHandler = () => {
+          const targetId = Number(stepEl.dataset.jumpModule);
+          selectModule(targetId);
+          const detailEl = document.getElementById("moduleDetailBox") || document.getElementById("materi");
+          if (detailEl) {
+            detailEl.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        };
+        stepEl.addEventListener("click", jumpHandler);
+        stepEl.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            jumpHandler();
+          }
+        });
+      });
+
+      selectModule(0);
+
+      // 3. Interactive Transition Simulator
+      const simPreset = document.getElementById("simPreset");
+      const tapeCells = document.getElementById("tapeCells");
+      const simState = document.getElementById("simState");
+      const simStepCount = document.getElementById("simStepCount");
+      const simVerdict = document.getElementById("simVerdict");
+      const simExplanation = document.getElementById("simExplanation");
+      const btnStep = document.getElementById("btnStep");
+      const btnAuto = document.getElementById("btnAuto");
+      const btnReset = document.getElementById("btnReset");
+
+      let currentPresetKey = "lba";
+      let stepIdx = 0;
+      let autoTimer = null;
+
+      function renderSimulator() {
+        const preset = SIMULATOR_PRESETS[currentPresetKey];
+        const current = preset.steps[stepIdx];
+
+        simState.textContent = current.state;
+        simStepCount.textContent = `${stepIdx} / ${preset.steps.length - 1}`;
+        simVerdict.textContent = current.verdict;
+        simExplanation.textContent = current.note;
+
+        tapeCells.innerHTML = current.tape
+          .map(
+            (sym, idx) => `
+            <div class="tape-cell ${idx === current.head ? "head" : ""}">
+              ${sym}
+            </div>
+          `
+          )
+          .join("");
+      }
+
+      function stopAuto() {
+        if (autoTimer) {
+          clearInterval(autoTimer);
+          autoTimer = null;
+          btnAuto.textContent = "Jalankan Otomatis";
+        }
+      }
+
+      function nextStep() {
+        const preset = SIMULATOR_PRESETS[currentPresetKey];
+        if (stepIdx < preset.steps.length - 1) {
+          stepIdx++;
+          renderSimulator();
+        } else {
+          stopAuto();
+        }
+      }
+
+      simPreset.addEventListener("change", (e) => {
+        stopAuto();
+        currentPresetKey = e.target.value;
+        stepIdx = 0;
+        renderSimulator();
+      });
+
+      btnStep.addEventListener("click", () => {
+        stopAuto();
+        nextStep();
+      });
+
+      btnAuto.addEventListener("click", () => {
+        if (autoTimer) {
+          stopAuto();
+          return;
+        }
+        const preset = SIMULATOR_PRESETS[currentPresetKey];
+        if (stepIdx >= preset.steps.length - 1) {
+          stepIdx = 0;
+          renderSimulator();
+        }
+        btnAuto.textContent = "Hentikan";
+        autoTimer = setInterval(() => {
+          if (stepIdx < SIMULATOR_PRESETS[currentPresetKey].steps.length - 1) {
+            nextStep();
+          } else {
+            stopAuto();
+          }
+        }, 1200);
+      });
+
+      btnReset.addEventListener("click", () => {
+        stopAuto();
+        stepIdx = 0;
+        renderSimulator();
+      });
+
+      renderSimulator();
+
+      // 4. Diagnostic Quiz Engine (20 Questions)
+      let activeQuestions = [...QUIZ_QUESTIONS];
+      let qIndex = 0;
+      let userAnswers = new Map();
+      let answeredCurrent = false;
+
+      const quizCounter = document.getElementById("quizCounter");
+      const quizTopic = document.getElementById("quizTopic");
+      const quizProgressFill = document.getElementById("quizProgressFill");
+      const quizQuestion = document.getElementById("quizQuestion");
+      const quizOptions = document.getElementById("quizOptions");
+      const quizFeedback = document.getElementById("quizFeedback");
+      const btnNextQuestion = document.getElementById("btnNextQuestion");
+      const quizBody = document.getElementById("quizBody");
+      const quizResult = document.getElementById("quizResult");
+      const resultScoreTitle = document.getElementById("resultScoreTitle");
+      const resultSummaryText = document.getElementById("resultSummaryText");
+      const diagnosticGrid = document.getElementById("diagnosticGrid");
+      const btnRetryWrong = document.getElementById("btnRetryWrong");
+      const btnRestartAll = document.getElementById("btnRestartAll");
+
+      function renderQuestion() {
+        answeredCurrent = false;
+        btnNextQuestion.disabled = true;
+        quizFeedback.classList.add("hidden");
+
+        const item = activeQuestions[qIndex];
+        const total = activeQuestions.length;
+        quizCounter.textContent = `Soal ${qIndex + 1} dari ${total}`;
+        quizTopic.textContent = item.topic;
+        quizProgressFill.style.width = `${((qIndex + 1) / total) * 100}%`;
+        quizQuestion.textContent = item.q;
+        btnNextQuestion.textContent = qIndex === total - 1 ? "Lihat Pemetaan Hasil" : "Soal Berikutnya";
+
+        quizOptions.innerHTML = "";
+        item.options.forEach((optText, idx) => {
+          const btn = document.createElement("button");
+          btn.className = "option-btn";
+          btn.textContent = `${String.fromCharCode(65 + idx)}. ${optText}`;
+          btn.addEventListener("click", () => handleSelectOption(idx));
+          quizOptions.appendChild(btn);
+        });
+      }
+
+      function handleSelectOption(selectedIdx) {
+        if (answeredCurrent) return;
+        answeredCurrent = true;
+
+        const item = activeQuestions[qIndex];
+        const isCorrect = selectedIdx === item.answer;
+        userAnswers.set(item, isCorrect);
+
+        const allBtns = quizOptions.querySelectorAll(".option-btn");
+        allBtns.forEach((b, idx) => {
+          b.disabled = true;
+          if (idx === item.answer) b.classList.add("correct");
+          if (idx === selectedIdx && !isCorrect) b.classList.add("wrong");
+        });
+
+        quizFeedback.innerHTML = `<strong>${isCorrect ? "Tepat!" : "Kurang tepat."}</strong> ${item.explain}`;
+        quizFeedback.classList.remove("hidden");
+        btnNextQuestion.disabled = false;
+      }
+
+      function showDiagnosticResults() {
+        quizBody.classList.add("hidden");
+        quizResult.classList.remove("hidden");
+
+        let totalCorrect = 0;
+        userAnswers.forEach((val) => {
+          if (val) totalCorrect++;
+        });
+
+        const totalAsked = activeQuestions.length;
+        resultScoreTitle.textContent = `Skor Akhir: ${totalCorrect} / ${totalAsked}`;
+        resultSummaryText.textContent =
+          totalCorrect === totalAsked
+            ? "Sempurna! Seluruh konsep dari Modul 0 hingga Modul 3 sudah kamu kuasai dengan solid."
+            : "Berikut rincian penguasaan tiap modul agar kamu bisa langsung fokus mengulang bagian yang belum maksimal.";
+
+        diagnosticGrid.innerHTML = MODULES_DATA.map((mod) => {
+          const modQuestions = activeQuestions.filter((q) => q.module === mod.id);
+          if (modQuestions.length === 0) return "";
+          const modCorrect = modQuestions.filter((q) => userAnswers.get(q)).length;
+          const isStrong = modCorrect === modQuestions.length;
+          return `
+            <div class="diag-card">
+              <div class="mod-num">${mod.tag}</div>
+              <h4>${mod.title}</h4>
+              <p>Benar <strong>${modCorrect}</strong> dari <strong>${modQuestions.length}</strong> soal</p>
+              <span class="diag-badge ${isStrong ? "diag-strong" : "diag-review"}">
+                ${isStrong ? "Sudah Kuat" : "Perlu Diulang"}
+              </span>
+            </div>
+          `;
+        }).join("");
+
+        const wrongCount = activeQuestions.filter((q) => !userAnswers.get(q)).length;
+        btnRetryWrong.style.display = wrongCount > 0 ? "inline-flex" : "none";
+      }
+
+      btnNextQuestion.addEventListener("click", () => {
+        if (qIndex < activeQuestions.length - 1) {
+          qIndex++;
+          renderQuestion();
+        } else {
+          showDiagnosticResults();
+        }
+      });
+
+      btnRetryWrong.addEventListener("click", () => {
+        const wrongList = activeQuestions.filter((q) => !userAnswers.get(q));
+        if (wrongList.length === 0) return;
+        activeQuestions = wrongList;
+        qIndex = 0;
+        userAnswers.clear();
+        quizResult.classList.add("hidden");
+        quizBody.classList.remove("hidden");
+        renderQuestion();
+      });
+
+      btnRestartAll.addEventListener("click", () => {
+        activeQuestions = [...QUIZ_QUESTIONS];
+        qIndex = 0;
+        userAnswers.clear();
+        quizResult.classList.add("hidden");
+        quizBody.classList.remove("hidden");
+        renderQuestion();
+      });
+
+      renderQuestion();
+    });
+  </script>
+</body>
+</html>
